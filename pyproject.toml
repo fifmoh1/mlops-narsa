@@ -41,6 +41,7 @@ build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/narsa"]
+artifacts = ["src/narsa/templates/**", "src/narsa/static/**"]
 
 [tool.ruff]
 line-length = 100

@@ -34,6 +34,7 @@ from typing import Any
 
 import mlflow
 import mlflow.sklearn
+import mlflow.tracking
 import numpy as np
 import pandas as pd
 import yaml
@@ -45,6 +46,7 @@ from sklearn.model_selection import GroupKFold
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
 
+from narsa.calibration import calibrate, detect_anomalies, write_calibration
 from narsa.config import DATA_CURATED, PROJECT_ROOT, RANDOM_STATE, mlflow_tracking_uri
 from narsa.evaluate import BASELINES, center_level_comparison, error_breakdown, regression_metrics
 from narsa.features import TARGET, build_features, design_matrix, split_by_year
@@ -140,6 +142,9 @@ def select_alpha_and_lambda(
     alphas: list[float],
     lambdas: list[float],
     n_splits: int = 4,
+    design_fn: Any = None,
+    lag_column: str = "registrations_lag1",
+    target_column: str = TARGET,
 ) -> dict[str, Any]:
     """Choisit (alpha, lambda) par validation croisee **groupee par region**.
 
@@ -152,6 +157,7 @@ def select_alpha_and_lambda(
     n'est jamais simultanement en apprentissage et en validation. Aucune information de
     l'annee de test n'est utilisee, y compris pour ce reglage.
     """
+    design = design_fn or design_matrix
     groups = train["region"].to_numpy()
     splitter = GroupKFold(n_splits=n_splits)
     folds = list(splitter.split(train, groups=groups))
@@ -164,16 +170,18 @@ def select_alpha_and_lambda(
                 fold_train = train.iloc[train_index]
                 fold_valid = train.iloc[valid_index]
 
-                train_matrix = design_matrix(fold_train)
-                valid_matrix = design_matrix(fold_valid).reindex(
+                train_matrix = design(fold_train)
+                valid_matrix = design(fold_valid).reindex(
                     columns=train_matrix.columns, fill_value=0.0
                 )
 
                 model = build_ridge(alpha)
                 model.fit(train_matrix, fold_train[RATIO_TARGET].to_numpy())
-                prediction = to_level(fold_valid, shrink(model.predict(valid_matrix), lam))
+                ratio_prediction = shrink(model.predict(valid_matrix), lam)
+                levels = fold_valid[lag_column].to_numpy(dtype="float64")
+                prediction = np.clip(levels * ratio_prediction, 0, None)
                 fold_scores.append(
-                    regression_metrics(fold_valid[TARGET].to_numpy(), prediction)["wmape"]
+                    regression_metrics(fold_valid[target_column].to_numpy(), prediction)["wmape"]
                 )
             scores[(alpha, lam)] = float(np.mean(fold_scores))
 
@@ -377,6 +385,7 @@ def run(params: dict[str, Any], dry_run: bool = False) -> dict[str, Any]:
         "best_baseline": best_baseline_name,
         "models": {item["name"]: item["metrics"] for item in results},
         "champion": best["name"],
+        "champion_lambda": best.get("lambda", 1.0),
         "champion_wmape": best["metrics"]["wmape"],
         "champion_is_baseline": champion_is_baseline,
         "learned_model_beats_persistence": bool(
@@ -400,6 +409,10 @@ def run(params: dict[str, Any], dry_run: bool = False) -> dict[str, Any]:
         )
         report["registered"] = True
         report["registered_version"] = registered.version
+        # Alias stable utilise par l'API : elle resout "champion" et non un numero de version.
+        mlflow.tracking.MlflowClient().set_registered_model_alias(
+            params["mlflow"]["registered_model_name"], "champion", registered.version
+        )
         logger.info(
             "champion enregistre : %s v%s (%s)",
             params["mlflow"]["registered_model_name"],
@@ -415,6 +428,23 @@ def run(params: dict[str, Any], dry_run: bool = False) -> dict[str, Any]:
             ),
             best_baseline_wmape,
         )
+
+    # --- Calibration des intervalles + anomalies sur l'annee de test -----------
+    calibration_report = calibrate(test, best["prediction"], best["name"])
+    anomalies = detect_anomalies(test, best["prediction"], calibration_report["intervals"]["95"])
+    write_calibration(calibration_report)
+    anomalies.to_csv(PROJECT_ROOT / "reports" / "anomalies_2023.csv", index=False)
+    report["calibration"] = {
+        "median_relative_error_pct": calibration_report["median_relative_error_pct"],
+        "empirical_coverage": calibration_report["empirical_coverage"],
+        "anomalies_detected": int(len(anomalies)),
+        "anomalies_expected_pct": 5.0,
+    }
+    logger.info(
+        "anomalies detectees (intervalle 95%%) : %d sur %d observations",
+        len(anomalies),
+        len(test),
+    )
 
     output = PROJECT_ROOT / "reports" / "training_report.json"
     output.parent.mkdir(parents=True, exist_ok=True)

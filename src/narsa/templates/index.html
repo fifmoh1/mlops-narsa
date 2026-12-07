@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="description" content="Prévision des immatriculations de véhicules au Maroc — données ouvertes NARSA (data.gov.ma)" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>Immatriculations au Maroc — prévision NARSA</title>
+  <link rel="stylesheet" href="/static/app.css" />
+</head>
+<body>
+  <a class="skip-link" href="#contenu">Aller au contenu</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M3 17h2m14 0h2M5 17a2 2 0 1 0 4 0 2 2 0 0 0-4 0Zm10 0a2 2 0 1 0 4 0 2 2 0 0 0-4 0Z"/>
+            <path d="M3 17v-4l2-5h9l4 5h3v4"/>
+          </svg>
+        </span>
+        <div class="brand-text">
+          <h1>Immatriculations au Maroc</h1>
+          <p>Prévision par centre et catégorie — données ouvertes NARSA</p>
+        </div>
+      </div>
+      <div class="model-badge" id="model-badge" title="Modèle chargé depuis le registre MLflow">
+        <span class="dot" aria-hidden="true"></span>
+        <span id="model-badge-text">chargement…</span>
+      </div>
+    </div>
+  </header>
+
+  <main id="contenu" class="wrap">
+
+    <section class="kpis" aria-label="Indicateurs clés">
+      <article class="kpi">
+        <p class="kpi-label">Prévision <span id="kpi-year">—</span></p>
+        <p class="kpi-value" id="kpi-total">—</p>
+        <p class="kpi-hint">immatriculations attendues</p>
+      </article>
+      <article class="kpi">
+        <p class="kpi-label">Variation vs 2023</p>
+        <p class="kpi-value" id="kpi-change">—</p>
+        <p class="kpi-hint">toutes catégories</p>
+      </article>
+      <article class="kpi">
+        <p class="kpi-label">Anomalies détectées</p>
+        <p class="kpi-value" id="kpi-anomalies">—</p>
+        <p class="kpi-hint" id="kpi-anomalies-hint">centres hors intervalle 95 %</p>
+      </article>
+      <article class="kpi">
+        <p class="kpi-label">Fiabilité du modèle</p>
+        <p class="kpi-value" id="kpi-wmape">—</p>
+        <p class="kpi-hint" id="kpi-wmape-hint">erreur moyenne pondérée</p>
+      </article>
+    </section>
+
+    <section class="card" aria-labelledby="chart-title">
+      <div class="card-head">
+        <h2 id="chart-title">Évolution et prévision</h2>
+        <p class="card-sub">Immatriculations observées par catégorie, et projection pour <span id="chart-forecast-year">—</span>.</p>
+      </div>
+      <div class="chart-wrap">
+        <svg id="chart" role="img" aria-label="Histogramme des immatriculations par année et catégorie"></svg>
+      </div>
+      <ul class="legend" id="legend"></ul>
+    </section>
+
+    <section class="card" aria-labelledby="explorer-title">
+      <div class="card-head">
+        <h2 id="explorer-title">Explorateur de prévision</h2>
+        <p class="card-sub">Choisissez un centre : la prévision et son intervalle s'actualisent.</p>
+      </div>
+
+      <div class="controls">
+        <label class="field">
+          <span>Année cible</span>
+          <select id="select-year"></select>
+        </label>
+        <label class="field">
+          <span>Région</span>
+          <select id="select-region"></select>
+        </label>
+        <label class="field">
+          <span>Centre d'immatriculation</span>
+          <select id="select-center"></select>
+        </label>
+      </div>
+
+      <div class="prediction-grid" id="prediction-grid" aria-live="polite">
+        <p class="placeholder">Sélectionnez un centre pour afficher la prévision.</p>
+      </div>
+      <p class="note" id="interval-note"></p>
+    </section>
+
+    <section class="card" aria-labelledby="anomalies-title">
+      <div class="card-head">
+        <h2 id="anomalies-title">Centres atypiques</h2>
+        <p class="card-sub">Observations 2023 sortant de l'intervalle calibré à 95 % — à investiguer (erreur de saisie ou choc local réel).</p>
+      </div>
+      <div class="table-scroll">
+        <table id="anomalies-table">
+          <thead>
+            <tr><th scope="col">Centre</th><th scope="col">Catégorie</th><th scope="col">Observé</th><th scope="col">Prévu</th><th scope="col">Écart</th></tr>
+          </thead>
+          <tbody><tr><td colspan="5" class="placeholder">chargement…</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="method-title">
+      <div class="card-head">
+        <h2 id="method-title">Comment lire ces chiffres</h2>
+      </div>
+      <ul class="method-list">
+        <li><strong>Le modèle de référence est volontairement simple.</strong> Sur données annuelles, reconduire l'année précédente est une baseline redoutable : aucun modèle appris ne la bat ici. Le système l'assume et l'affiche.</li>
+        <li><strong>Les intervalles sont calibrés empiriquement</strong> sur l'année de test (quantiles des erreurs relatives, sans hypothèse de normalité). La couverture annoncée est mesurée, pas supposée.</li>
+        <li><strong>Une anomalie n'est pas une erreur du modèle</strong> : c'est un centre dont la valeur observée s'écarte de ce que le passé laissait attendre.</li>
+      </ul>
+      <p class="note" id="method-note"></p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <p>Source des données : <a href="https://data.gov.ma" target="_blank" rel="noopener">data.gov.ma</a> — NARSA (licence ODbL).</p>
+      <p id="footer-version">MLOps NARSA</p>
+    </div>
+  </footer>
+
+  <script src="/static/app.js" defer></script>
+</body>
+</html>

@@ -15,6 +15,8 @@
 | 3 | **Repo** | Local git repo in `/Users/dauser/Documents/Other/Emesus/PROJETS/MLOPS` (no remote for now). |
 | 4 | **DVC remote** | **Local** remote at `../dvc-storage`. |
 | 5 | **Language** | Report (**and README / docs / viva material**) in **French**. Code, commit messages and this working plan stay in English. |
+| 6 | **Interface** | **Interface web responsive** exigee (mobile-first), servie par FastAPI — voir ADR 0005 |
+| 7 | **Axe modele** | Ajout de la cible **permis de conduire** (historique 2020-2023) et des **intervalles de prediction / anomalies** — voir ADR 0006 |
 
 ---
 
@@ -196,10 +198,11 @@ mlops-narsa/
 
 | Day | Focus | Deliverables | Gate |
 |---|---|---|---|
-| **8** | Registry & tuning | MLflow registry (Staging/Production), champion/challenger; Optuna tuning (stretch); model card | — |
-| **9** | Serving | `serve.py` FastAPI + pydantic validation; `Dockerfile.api`; local smoke tests | — |
-| **10** | Monitoring | Evidently (or custom) drift/prediction report on 2023 vs train; residual/anomaly checks | — |
-| **11** | Hardening & reproducibility | fresh-clone drill (wipe + `dvc repro` from scratch); edge-case tests; fix flaky stages; buffer for overruns | — |
+| **8** | Registry & second model | alias `champion` dans le registre, model card; modele **permis de conduire** (2020-2023, 3 annees predictibles) | — |
+| **9** | Serving | `serve.py` : chargement du champion depuis le registre, `/predict`, validation pydantic; image API verifiee | — |
+| **10** | Intervalles & anomalies | intervalles de prediction calibres, detection des centres hors bande (le monitoring devient le produit) | — |
+| **11** | **Interface responsive** | SPA mobile-first servie par FastAPI (HTML/CSS/JS, sans framework lourd) : tendances, selecteur centre x categorie, prevision + intervalle, version du modele | — |
+| **11b** | Monitoring | Evidently (ou calcul maison) : derive train vs 2023, suivi des residus | — |
 | **12** | CI local + release | `pre-commit` hooks (ruff/black/mypy, secret scan); `make ci` = tests + `dvc repro` check + `docker build`; tag `v1.0.0` | — |
 | **13** | Docs & tests & polish | unit/integration tests; README run instructions; architecture diagram; final report | — |
 | **14** | **Review Gate 2** | Fresh-clone reproducibility run (full pipeline from scratch); record demo; submission prep | ✅ |
@@ -261,6 +264,7 @@ mlops-narsa/
 
 ### French deliverable checklist (for the report)
 
+- [ ] Interface web responsive (mobile + desktop) servie par l'API
 - [ ] `README.md` (FR) — installation, commandes, reproduction
 - [ ] `docs/rapport.md` (FR) — problématique, données, méthodologie, résultats, limites
 - [ ] `docs/decisions/` (FR) — ADRs courtes (choix de stack, évaluation temporelle, absence de dépôt distant)

@@ -1,0 +1,35 @@
+{
+  "model_name": "persistence_ratio",
+  "target": "registrations",
+  "n": 225,
+  "median_relative_error_pct": -10.76,
+  "intervals": {
+    "80": {
+      "low": -0.3098,
+      "high": 0.2245
+    },
+    "95": {
+      "low": -0.4222,
+      "high": 0.5553
+    }
+  },
+  "empirical_coverage": {
+    "80": 0.796,
+    "95": 0.947
+  },
+  "per_category_95": {
+    "motocyclettes": {
+      "low": -0.4567,
+      "high": 0.7346
+    },
+    "vehicules_utilitaires": {
+      "low": -0.4233,
+      "high": 0.0929
+    },
+    "voitures_tourisme": {
+      "low": -0.3332,
+      "high": 0.267
+    }
+  },
+  "method": "quantiles empiriques de l'erreur relative (observee - predite) / valeur de reference, estimes sur l'annee de test. Aucune hypothese de normalite."
+}

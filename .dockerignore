@@ -1,12 +1,13 @@
 .venv/
 .git/
 .dvc/cache/
-data/
+data/raw/
+data/interim/
 mlruns/
 mlartifacts/
 *.db
 notebooks/
-reports/
+reports/figures/
 __pycache__/
 .pytest_cache/
 .ruff_cache/

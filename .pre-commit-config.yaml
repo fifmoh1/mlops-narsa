@@ -12,17 +12,26 @@ repos:
       - id: check-merge-conflict
       - id: detect-private-key
 
-  - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.5.7
-    hooks:
-      - id: ruff
-        args: [--fix]
-        files: ^(src|tests|dags)/
-      - id: ruff-format
-        files: ^(src|tests|dags)/
-
+  # ruff et mypy sont lances via `uv run` : une seule source de verite (pyproject.toml),
+  # pas de derive de version entre le hook et l'environnement de developpement.
   - repo: local
     hooks:
+      - id: ruff
+        name: ruff (lint)
+        entry: uv run ruff check --fix
+        language: system
+        types: [python]
+        files: ^(src|tests|dags)/
+        require_serial: true
+
+      - id: ruff-format
+        name: ruff (format)
+        entry: uv run ruff format
+        language: system
+        types: [python]
+        files: ^(src|tests|dags)/
+        require_serial: true
+
       - id: mypy
         name: mypy (src)
         entry: uv run mypy src

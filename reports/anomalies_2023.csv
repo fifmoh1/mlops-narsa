@@ -1,0 +1,13 @@
+center,center_key,region,category,year,observed,prediction,low,high,deviation_pct,direction
+Midar,midar,Oriental,motocyclettes,2023,192.0,82.0,47.379599999999996,127.5346,134.14634146341464,above
+Benghrir,benghrir,Marrakech - Safi,motocyclettes,2023,339.0,194.0,112.0932,301.72819999999996,74.74226804123711,above
+Berkane,berkane,Oriental,motocyclettes,2023,343.0,198.0,114.4044,307.94939999999997,73.23232323232324,above
+TATA,tata,Souss - Massa,vehicules_utilitaires,2023,18.0,47.0,27.156599999999997,73.09909999999999,-61.702127659574465,below
+Taroudannt,taroudannt,Souss - Massa,motocyclettes,2023,333.0,206.0,119.0268,320.3918,61.650485436893206,above
+El Kelâa des Sraghna,el kelaa des sraghna,Marrakech - Safi,motocyclettes,2023,265.0,686.0,396.3708,1066.9358,-61.370262390670554,below
+Azrou,azrou,Fès - Meknès,motocyclettes,2023,29.0,18.0,10.4004,27.995399999999997,61.111111111111114,above
+Rabat,rabat,Rabat - Salé - Kénitra,motocyclettes,2023,1057.0,673.0,388.8594,1046.7169,57.05794947994057,above
+Guercif,guercif,Oriental,motocyclettes,2023,51.0,107.0,61.8246,166.41709999999998,-52.33644859813084,below
+Sidi Kacem,sidi kacem,Rabat - Salé - Kénitra,motocyclettes,2023,141.0,254.0,146.7612,395.0462,-44.488188976377955,below
+Souk Sebt,souk sebt,Béni Mellal - Khénifra,vehicules_utilitaires,2023,67.0,117.0,67.6026,181.9701,-42.73504273504273,below
+Midar,midar,Oriental,vehicules_utilitaires,2023,82.0,142.0,82.0476,220.8526,-42.25352112676056,below

@@ -89,10 +89,20 @@
     }
   },
   "champion": "persistence_ratio",
+  "champion_lambda": 1.0,
   "champion_wmape": 10.362893175813769,
   "champion_is_baseline": true,
   "learned_model_beats_persistence": false,
   "gain_vs_persistence_pct": 0.0,
   "registered": true,
-  "registered_version": 3
+  "registered_version": "1",
+  "calibration": {
+    "median_relative_error_pct": -10.76,
+    "empirical_coverage": {
+      "80": 0.796,
+      "95": 0.947
+    },
+    "anomalies_detected": 12,
+    "anomalies_expected_pct": 5.0
+  }
 }

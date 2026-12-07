@@ -8,6 +8,8 @@ WORKDIR /app
 
 COPY pyproject.toml README.md ./
 COPY src ./src
+COPY data/curated ./data/curated
+COPY reports ./reports
 
 RUN pip install --upgrade pip && \
     pip install "pandas>=2.2" "numpy>=1.26" "scikit-learn>=1.5" "lightgbm>=4.3" \
