@@ -19,9 +19,6 @@ htmlcov/
 data/raw/*
 data/interim/*
 data/curated/*
-!data/raw/.gitkeep
-!data/interim/.gitkeep
-!data/curated/.gitkeep
 !.gitignore
 
 # --- Artefacts ML / suivi ---
@@ -31,7 +28,6 @@ mlflow.db
 *.db
 *.sqlite*
 reports/figures/*.png
-!reports/.gitkeep
 
 # --- Secrets / local ---
 .env
