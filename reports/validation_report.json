@@ -1,0 +1,47 @@
+{
+  "schemas": {
+    "panel": {
+      "rows": 675,
+      "status": "ok"
+    },
+    "licenses": {
+      "rows": 300,
+      "status": "ok"
+    },
+    "fleet": {
+      "rows": 28,
+      "status": "ok"
+    }
+  },
+  "business_checks": {
+    "totals_vs_declared": {
+      "status": "ok",
+      "issues": []
+    },
+    "fleet_additivity": {
+      "status": "ok",
+      "issues": []
+    },
+    "residual_service_central": {
+      "2021": 380,
+      "2022": 478,
+      "2023": 559
+    }
+  },
+  "warnings": {
+    "series_breaks": [
+      {
+        "from": 2012,
+        "to": 2018,
+        "change_pct": 38.01,
+        "reason": "annees 2013-2017 absentes de la publication"
+      },
+      {
+        "from": 2021,
+        "to": 2022,
+        "change_pct": -12.97,
+        "reason": "revision possible de la definition du parc entre publications"
+      }
+    ]
+  }
+}
