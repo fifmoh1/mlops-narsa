@@ -1,0 +1,24 @@
+FROM python:3.11-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1 \
+    PYTHONPATH=/app/src
+
+WORKDIR /app
+
+COPY pyproject.toml README.md ./
+COPY src ./src
+
+RUN pip install --upgrade pip && \
+    pip install "pandas>=2.2" "numpy>=1.26" "openpyxl>=3.1" "pyarrow>=16.0" \
+                "scikit-learn>=1.5" "lightgbm>=4.3" "mlflow>=2.14,<3.0" \
+                "sqlalchemy>=2.0.31,<2.1" "pandera[pandas]>=0.20" \
+                "pyyaml>=6.0" "requests>=2.32" && \
+    pip install -e .
+
+# Verification de sante : les modules doivent etre importables
+RUN python -c "import narsa.ingest, narsa.clean, narsa.validate, narsa.eda, narsa.train; print('modules OK')"
+
+# Par defaut : pipeline complet
+CMD ["python", "-m", "narsa.train"]

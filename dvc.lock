@@ -1,0 +1,153 @@
+schema: '2.0'
+stages:
+  ingest:
+    cmd: python -m narsa.ingest
+    deps:
+    - path: src/narsa/config.py
+      hash: md5
+      md5: e86571fa9b0ef95c47470319db8a69db
+      size: 2470
+    - path: src/narsa/ingest.py
+      hash: md5
+      md5: c1f8ab6178e86492f4e6d3cd29622ce9
+      size: 9483
+    outs:
+    - path: data/interim
+      hash: md5
+      md5: c98aa11aeaa501ff68e34f7bc7b15bd6.dir
+      size: 91403
+      nfiles: 13
+    - path: data/raw
+      hash: md5
+      md5: 3bbcb0204054fbfd07b33e1a2df88a25.dir
+      size: 746384
+      nfiles: 3
+  clean:
+    cmd: python -m narsa.clean
+    deps:
+    - path: data/interim
+      hash: md5
+      md5: c98aa11aeaa501ff68e34f7bc7b15bd6.dir
+      size: 91403
+      nfiles: 13
+    - path: src/narsa/clean.py
+      hash: md5
+      md5: 51a1bd41d609bade8641c47c6d461101
+      size: 14478
+    - path: src/narsa/config.py
+      hash: md5
+      md5: e86571fa9b0ef95c47470319db8a69db
+      size: 2470
+    outs:
+    - path: data/curated/clean_report.json
+      hash: md5
+      md5: 4ec1cadd20e745926cc9668177bd8094
+      size: 422
+    - path: data/curated/fleet_national.parquet
+      hash: md5
+      md5: 795e981387898dff223d89d92686c261
+      size: 2513
+    - path: data/curated/licenses.parquet
+      hash: md5
+      md5: d80b6c76aea82bd02b9bc2ebe7d67294
+      size: 6436
+    - path: data/curated/panel.parquet
+      hash: md5
+      md5: ab03b2e19c6e51442605eaa45b626747
+      size: 9729
+  validate:
+    cmd: python -m narsa.validate
+    deps:
+    - path: data/curated/clean_report.json
+      hash: md5
+      md5: 4ec1cadd20e745926cc9668177bd8094
+      size: 422
+    - path: data/curated/fleet_national.parquet
+      hash: md5
+      md5: 795e981387898dff223d89d92686c261
+      size: 2513
+    - path: data/curated/licenses.parquet
+      hash: md5
+      md5: d80b6c76aea82bd02b9bc2ebe7d67294
+      size: 6436
+    - path: data/curated/panel.parquet
+      hash: md5
+      md5: ab03b2e19c6e51442605eaa45b626747
+      size: 9729
+    - path: src/narsa/clean.py
+      hash: md5
+      md5: 51a1bd41d609bade8641c47c6d461101
+      size: 14478
+    - path: src/narsa/validate.py
+      hash: md5
+      md5: 7112d1ca71d0a7a527e11a32d6ac9fcc
+      size: 9826
+    outs:
+    - path: reports/validation_report.json
+      hash: md5
+      md5: dda992c50331d55eeaaff44ee2e93956
+      size: 855
+  eda:
+    cmd: python -m narsa.eda
+    deps:
+    - path: data/curated/fleet_national.parquet
+      hash: md5
+      md5: 795e981387898dff223d89d92686c261
+      size: 2513
+    - path: data/curated/licenses.parquet
+      hash: md5
+      md5: d80b6c76aea82bd02b9bc2ebe7d67294
+      size: 6436
+    - path: data/curated/panel.parquet
+      hash: md5
+      md5: ab03b2e19c6e51442605eaa45b626747
+      size: 9729
+    - path: src/narsa/eda.py
+      hash: md5
+      md5: 4dbba0aa76587c3ecf8b65db44d7d12d
+      size: 8920
+    - path: src/narsa/features.py
+      hash: md5
+      md5: 46c937a43170281100eb2d9f298172ea
+      size: 7505
+    outs:
+    - path: data/curated/features.parquet
+      hash: md5
+      md5: d878f3731b541fd36272355f01bf90f0
+      size: 31611
+  train:
+    cmd: python -m narsa.train
+    deps:
+    - path: data/curated/fleet_national.parquet
+      hash: md5
+      md5: 795e981387898dff223d89d92686c261
+      size: 2513
+    - path: data/curated/licenses.parquet
+      hash: md5
+      md5: d80b6c76aea82bd02b9bc2ebe7d67294
+      size: 6436
+    - path: data/curated/panel.parquet
+      hash: md5
+      md5: ab03b2e19c6e51442605eaa45b626747
+      size: 9729
+    - path: params.yaml
+      hash: md5
+      md5: 54a47d676271d19e0b5452c520c20aa4
+      size: 545
+    - path: src/narsa/evaluate.py
+      hash: md5
+      md5: caa0f88f8241d639d72161718a163ab4
+      size: 6189
+    - path: src/narsa/features.py
+      hash: md5
+      md5: 46c937a43170281100eb2d9f298172ea
+      size: 7505
+    - path: src/narsa/train.py
+      hash: md5
+      md5: 89ef14bdefbd94664081030de1668c88
+      size: 17428
+    outs:
+    - path: reports/training_report.json
+      hash: md5
+      md5: 552841d693ac72cca015407e1610c4bb
+      size: 2807

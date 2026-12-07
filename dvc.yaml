@@ -1,0 +1,74 @@
+# Pipeline DVC : chaque etape est reproductible et mise en cache.
+# `dvc repro` reconstruit uniquement ce qui a change (code, parametres ou donnees amont).
+#
+# Repartition volontaire :
+#   - DVC possede les DONNEES (data/raw, data/interim, data/curated) : volumineuses,
+#     binaires, non differentiables.
+#   - Git possede les RAPPORTS (reports/*.json, *.md, figures) : petits, lisibles,
+#     versionner le diff a une vraie valeur (on voit comment les resultats evoluent).
+#     Ils sont declares en `metrics` avec `cache: false` pour rester visibles de DVC.
+
+stages:
+  ingest:
+    desc: "Telechargement des classeurs NARSA (API CKAN) et extraction des feuilles en parquet brut"
+    cmd: python -m narsa.ingest
+    deps:
+      - src/narsa/ingest.py
+      - src/narsa/config.py
+    outs:
+      - data/raw
+      - data/interim
+
+  clean:
+    desc: "Nettoyage vers le panel tabulaire (centres x categories x annees) et les tables annexes"
+    cmd: python -m narsa.clean
+    deps:
+      - src/narsa/clean.py
+      - src/narsa/config.py
+      - data/interim
+    outs:
+      - data/curated/panel.parquet
+      - data/curated/licenses.parquet
+      - data/curated/fleet_national.parquet
+      - data/curated/clean_report.json
+
+  validate:
+    desc: "Validation Pandera + controles metier (coherence comptable, additivite du parc)"
+    cmd: python -m narsa.validate
+    deps:
+      - src/narsa/validate.py
+      - src/narsa/clean.py
+      - data/curated/panel.parquet
+      - data/curated/licenses.parquet
+      - data/curated/fleet_national.parquet
+      - data/curated/clean_report.json
+    metrics:
+      - reports/validation_report.json:
+          cache: false
+
+  eda:
+    desc: "Analyse exploratoire : figures et note de synthese"
+    cmd: python -m narsa.eda
+    deps:
+      - src/narsa/eda.py
+      - src/narsa/features.py
+      - data/curated/panel.parquet
+      - data/curated/licenses.parquet
+      - data/curated/fleet_national.parquet
+    outs:
+      - data/curated/features.parquet
+
+  train:
+    desc: "Entrainement, evaluation face aux baselines et enregistrement dans MLflow"
+    cmd: python -m narsa.train
+    deps:
+      - src/narsa/train.py
+      - src/narsa/features.py
+      - src/narsa/evaluate.py
+      - params.yaml
+      - data/curated/panel.parquet
+      - data/curated/licenses.parquet
+      - data/curated/fleet_national.parquet
+    metrics:
+      - reports/training_report.json:
+          cache: false
