@@ -1,1 +1,7 @@
-* text=auto eol=lf\n*.xlsx binary\n*.parquet binary\n*.png binary
+* text=auto eol=lf
+
+*.xlsx binary
+*.parquet binary
+*.png binary
+*.joblib binary
+*.pkl binary
