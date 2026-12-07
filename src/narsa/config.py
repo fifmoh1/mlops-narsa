@@ -60,5 +60,10 @@ VEHICLE_CATEGORIES: tuple[str, ...] = (
 
 
 def mlflow_tracking_uri() -> str:
-    """URI de tracking MLflow (serveur Docker ou fichier local)."""
-    return os.environ.get("MLFLOW_TRACKING_URI", f"file://{PROJECT_ROOT / 'mlruns'}")
+    """URI de tracking MLflow.
+
+    Par defaut un backend SQLite local : c'est le minimum requis pour que le **registre
+    de modeles** fonctionne (le store fichier ne le supporte pas). En Docker, la variable
+    d'environnement pointe vers le serveur MLflow.
+    """
+    return os.environ.get("MLFLOW_TRACKING_URI", f"sqlite:///{PROJECT_ROOT / 'mlflow.db'}")

@@ -12,6 +12,7 @@ dependencies = [
     "scikit-learn>=1.5",
     "lightgbm>=4.3",
     "mlflow>=2.14,<3.0",
+    "sqlalchemy>=2.0.31,<2.1",
     "pandera[pandas]>=0.20",
     "fastapi>=0.111",
     "uvicorn[standard]>=0.30",

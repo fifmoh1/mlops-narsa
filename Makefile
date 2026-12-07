@@ -4,7 +4,7 @@ SHELL := /bin/bash
 UV      ?= uv
 COMPOSE ?= docker compose
 
-.PHONY: help setup env data eda repro train test lint format ci up down logs mlflow clean
+.PHONY: help setup env data eda repro train train-dry test lint format ci up down logs mlflow clean
 
 help: ## Affiche cette aide
 	@grep -hE '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-12s\033[0m %s\n", $$1, $$2}'
@@ -27,6 +27,9 @@ eda: ## Analyse exploratoire (figures + synthese FR dans reports/)
 
 train: ## Entrainement + evaluation (MLflow)
 	$(UV) run python -m narsa.train
+
+train-dry: ## Entrainement sans journalisation MLflow (verification rapide)
+	$(UV) run python -m narsa.train --dry-run
 
 test: ## Tests unitaires
 	$(UV) run pytest tests -q

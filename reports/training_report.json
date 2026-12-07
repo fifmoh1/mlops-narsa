@@ -1,0 +1,98 @@
+{
+  "test_year": 2023,
+  "train_rows": 225,
+  "test_rows": 225,
+  "target_mode": "ratio",
+  "alpha_lambda_selection": {
+    "best_alpha": 100.0,
+    "best_lambda": 1.0,
+    "best_cv_wmape": 13.114,
+    "cv_wmape_by_lambda": {
+      "0.0": 18.361,
+      "0.25": 16.236,
+      "0.5": 14.48,
+      "0.75": 13.506,
+      "1.0": 13.114
+    }
+  },
+  "baselines": {
+    "baseline_persistence": {
+      "mae": 92.39555555555556,
+      "rmse": 167.43544029466003,
+      "mape": 23.421427627243602,
+      "wmape": 10.362893175813769,
+      "n": 225.0,
+      "sum_abs_error": 20789.0
+    },
+    "baseline_growth_adjusted": {
+      "mae": 145.5349542309696,
+      "rmse": 463.4050281935879,
+      "mape": 18.74314343671116,
+      "wmape": 16.322897513567696,
+      "n": 225.0,
+      "sum_abs_error": 32745.364701968156
+    },
+    "baseline_category_mean": {
+      "mae": 1001.1710222222224,
+      "rmse": 2301.3413607816733,
+      "mape": 428.35095008659954,
+      "wmape": 112.28925776382037,
+      "n": 225.0,
+      "sum_abs_error": 225263.48000000004
+    },
+    "baseline_region_category_mean": {
+      "mae": 900.2522328042327,
+      "rmse": 2097.668856970195,
+      "mape": 273.43170657873367,
+      "wmape": 100.97041642039397,
+      "n": 225.0,
+      "sum_abs_error": 202556.75238095236
+    }
+  },
+  "best_baseline": "baseline_persistence",
+  "models": {
+    "persistence_ratio": {
+      "mae": 92.39555555555556,
+      "rmse": 167.43544029466003,
+      "mape": 23.421427627243602,
+      "wmape": 10.362893175813769,
+      "n": 225.0,
+      "sum_abs_error": 20789.0,
+      "centers_evaluated": 75.0,
+      "median_center_wmape_model": 16.847457627118644,
+      "median_center_wmape_baseline": 16.847457627118644,
+      "share_centers_beaten": 0.0
+    },
+    "ridge_ratio": {
+      "mae": 149.1580224124249,
+      "rmse": 482.330087512096,
+      "mape": 23.275505762369413,
+      "wmape": 16.72925329883635,
+      "n": 225.0,
+      "sum_abs_error": 33560.555042795604,
+      "centers_evaluated": 75.0,
+      "median_center_wmape_model": 16.877440297759524,
+      "median_center_wmape_baseline": 16.847457627118644,
+      "share_centers_beaten": 0.44
+    },
+    "lightgbm_ratio": {
+      "mae": 95.609871828302,
+      "rmse": 205.42143199704498,
+      "mape": 23.010115927701367,
+      "wmape": 10.72340419788044,
+      "n": 225.0,
+      "sum_abs_error": 21512.22116136795,
+      "centers_evaluated": 75.0,
+      "median_center_wmape_model": 14.530060599958256,
+      "median_center_wmape_baseline": 16.847457627118644,
+      "share_centers_beaten": 0.5333333333333333
+    }
+  },
+  "champion": "persistence_ratio",
+  "champion_wmape": 10.362893175813769,
+  "champion_is_baseline": true,
+  "learned_model_beats_persistence": false,
+  "gain_vs_persistence_pct": 0.0,
+  "registered": true,
+  "registered_version": 2
+}

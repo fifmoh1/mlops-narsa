@@ -139,12 +139,11 @@ def build_features(
     long["licenses_per_registration_lag1"] = long["licenses_lag1"] / long["center_total_lag1"]
 
     # --- Rattachement de la region ---------------------------------------------
-    region_map = (
-        panel.drop_duplicates(subset=["center_key"])[["center_key", "region"]]
-        .set_index("center_key")["region"]
-        .to_dict()
-    )
+    reference = panel.drop_duplicates(subset=["center_key"])[["center_key", "center", "region"]]
+    region_map = reference.set_index("center_key")["region"].to_dict()
+    center_map = reference.set_index("center_key")["center"].to_dict()
     long["region"] = long["center_key"].map(region_map)
+    long["center"] = long["center_key"].map(center_map)
 
     # --- Nettoyage final -------------------------------------------------------
     for column in NUMERIC_FEATURES:
