@@ -36,7 +36,11 @@ services:
     environment:
       AIRFLOW__CORE__LOAD_EXAMPLES: "False"
       AIRFLOW__CORE__DAGS_FOLDER: /opt/project/dags
-      AIRFLOW__CORE__EXECUTOR: LocalExecutor
+      # Airflow 2.10 refuse LocalExecutor avec SQLite. Le mode `standalone` de cette
+      # pile de developpement utilise donc SequentialExecutor : suffisant pour une
+      # chaine lineaire de 5 taches, et sans dependance a PostgreSQL.
+      # En production : PostgreSQL + LocalExecutor (ou CeleryExecutor).
+      AIRFLOW__CORE__EXECUTOR: SequentialExecutor
       AIRFLOW__WEBSERVER__EXPOSE_CONFIG: "True"
       AIRFLOW__CORE__DEFAULT_TIMEZONE: Africa/Casablanca
       PYTHONPATH: /opt/project/src
@@ -49,6 +53,8 @@ services:
       - ./src:/opt/project/src
       - ./config:/opt/project/config
       - ./data:/opt/project/data
+      - ./params.yaml:/opt/project/params.yaml:ro
+      - ./reports:/opt/project/reports
       - airflow-home:/opt/airflow
     depends_on:
       mlflow:

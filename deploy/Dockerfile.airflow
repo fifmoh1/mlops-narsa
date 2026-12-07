@@ -1,9 +1,20 @@
 FROM apache/airflow:2.10.4-python3.11
 
-# Dependances projet (installees en tant qu'utilisateur airflow)
+# LightGBM a besoin du runtime OpenMP, absent de l'image slim.
+USER root
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends libgomp1 \
+ && rm -rf /var/lib/apt/lists/*
+USER airflow
+
+# Dependances projet (ne pas installer airflow lui-meme : il est deja la)
 COPY deploy/requirements-airflow.txt /tmp/requirements-airflow.txt
-RUN pip install --no-cache-dir --user -r /tmp/requirements-airflow.txt \
- && rm /tmp/requirements-airflow.txt
+# L'image de base est un virtualenv : `--user` est refuse, on installe dans le venv.
+RUN pip install --no-cache-dir -r /tmp/requirements-airflow.txt
+
+# Verification de sante : les modules du pipeline doivent etre importables
+RUN python -c "import pandas, numpy, mlflow, lightgbm, sklearn, pandera, matplotlib; print('deps OK')"
+
 
 ENV PYTHONPATH=/opt/project/src
 WORKDIR /opt/project

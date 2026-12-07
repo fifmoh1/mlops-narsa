@@ -64,14 +64,14 @@
       "share_centers_beaten": 0.0
     },
     "ridge_ratio": {
-      "mae": 149.1580224124249,
-      "rmse": 482.330087512096,
-      "mape": 23.275505762369413,
-      "wmape": 16.72925329883635,
+      "mae": 149.15802241242451,
+      "rmse": 482.3300875120948,
+      "mape": 23.275505762369388,
+      "wmape": 16.72925329883631,
       "n": 225.0,
-      "sum_abs_error": 33560.555042795604,
+      "sum_abs_error": 33560.55504279552,
       "centers_evaluated": 75.0,
-      "median_center_wmape_model": 16.877440297759524,
+      "median_center_wmape_model": 16.87744029775945,
       "median_center_wmape_baseline": 16.847457627118644,
       "share_centers_beaten": 0.44
     },
@@ -95,7 +95,7 @@
   "learned_model_beats_persistence": false,
   "gain_vs_persistence_pct": 0.0,
   "registered": true,
-  "registered_version": "1",
+  "registered_version": "3",
   "calibration": {
     "median_relative_error_pct": -10.76,
     "empirical_coverage": {

@@ -1,10 +1,30 @@
 # MLOps Project Plan — Vehicle Registration & License Forecasting (NARSA, Morocco)
 
-**Status:** ✅ Confirmed — ready for execution (Day 1)
+**Status:** ✅ Exécuté — J1 à J14 (voir le suivi ci-dessous)
 **Direction:** A — Vehicle fleet & new-registration forecasting
 **Data source:** [data.gov.ma](https://data.gov.ma) → NARSA (Agence Nationale de la Sécurité Routière)
 **Target duration:** 2 weeks (iterative, quality-first — not a single "one-shot")
 **Grading lens:** both **MLOps infrastructure** *and* **model quality**
+
+### Suivi d'avancement
+
+| Jour | Livrable | État |
+|---|---|---|
+| 1 | Squelette, uv+3.11, DVC, Compose, pre-commit, ADRs | ✅ |
+| 2 | Ingestion CKAN, 12 feuilles en parquet brut | ✅ |
+| 3 | Panel 675 lignes + validation Pandera + contrôles métier | ✅ |
+| 4 | Variables sans fuite (450 obs.), figures, note EDA | ✅ |
+| 5 | 4 baselines, Ridge/LightGBM, MLflow, registre | ✅ |
+| 6 | `dvc.yaml` (5 étapes), DAG Airflow, image d'entraînement | ✅ |
+| 7 | Gate 1 : périmètre ajusté (K8s retiré, UI ajoutée) | ✅ |
+| 8-11 | 2ᵉ cible, alias `champion`, calibration, API, interface responsive | ✅ |
+| 12 | Monitoring par couverture + détection d'anomalies (calcul maison) | ✅ |
+| 13 | Rapport FR, README, ADRs 0005-0006 | ✅ |
+| 14 | Gate 2 : vérification de reproductibilité, tag `v1.0.0` | ✅ |
+
+**Écarts assumés par rapport au plan initial :** Kubernetes retiré (ADR 0004),
+GitHub Actions remplacé par une CI locale (ADR 0003), Poetry remplacé par `uv` (ADR 0002),
+Evidently remplacé par un calcul maison de couverture et d'anomalies.
 
 ### Confirmed decisions (closed)
 
