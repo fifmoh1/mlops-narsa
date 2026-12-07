@@ -1,6 +1,6 @@
 outs:
-- md5: 725bfd6b476a0d72bc49fd55c2542676.dir
-  size: 19100
-  nfiles: 4
+- md5: e8123cf05dfe3ebc627e7c12faeed199.dir
+  size: 49034
+  nfiles: 5
   hash: md5
   path: curated
