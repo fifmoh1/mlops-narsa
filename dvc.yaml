@@ -6,7 +6,8 @@
 #     binaires, non differentiables.
 #   - Git possede les RAPPORTS (reports/*.json, *.md, figures) : petits, lisibles,
 #     versionner le diff a une vraie valeur (on voit comment les resultats evoluent).
-#     Ils sont declares en `metrics` avec `cache: false` pour rester visibles de DVC.
+#     Ils ne sont donc PAS declares comme sorties DVC : melanger les deux proprietaires
+#     rendrait `dvc status` perpetuellement sale et casserait la gate `make ci`.
 
 stages:
   ingest:
@@ -42,9 +43,6 @@ stages:
       - data/curated/licenses.parquet
       - data/curated/fleet_national.parquet
       - data/curated/clean_report.json
-    metrics:
-      - reports/validation_report.json:
-          cache: false
 
   eda:
     desc: "Analyse exploratoire : figures et note de synthese"
@@ -69,6 +67,3 @@ stages:
       - data/curated/panel.parquet
       - data/curated/licenses.parquet
       - data/curated/fleet_national.parquet
-    metrics:
-      - reports/training_report.json:
-          cache: false

@@ -44,7 +44,10 @@ format: ## Auto-correction du style
 	$(UV) run ruff format src tests dags
 
 ci: lint test ## Gate CI locale : lint + tests + verification DVC + build Docker
-	$(UV) run dvc repro --check || (echo "Pipeline DVC non a jour -> lancez 'make repro'" && exit 1)
+	@$(UV) run dvc status > /tmp/narsa_dvc_status.txt 2>&1 || true
+	@grep -q "up to date" /tmp/narsa_dvc_status.txt || \
+		(echo "Pipeline DVC non a jour -> lancez 'make repro'" && cat /tmp/narsa_dvc_status.txt && exit 1)
+	@echo "Pipeline DVC a jour."
 	$(COMPOSE) build api
 
 up: ## Demarre MLflow + Airflow + API
