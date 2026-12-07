@@ -1,0 +1,22 @@
+FROM python:3.11-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1
+
+WORKDIR /app
+
+COPY pyproject.toml README.md ./
+COPY src ./src
+
+RUN pip install --upgrade pip && \
+    pip install "pandas>=2.2" "numpy>=1.26" "scikit-learn>=1.5" "lightgbm>=4.3" \
+                "mlflow>=2.14,<3.0" "fastapi>=0.111" "uvicorn[standard]>=0.30" \
+                "pyyaml>=6.0" "pydantic>=2.7" && \
+    pip install -e .
+
+EXPOSE 8000
+HEALTHCHECK --interval=30s --timeout=5s --start-period=40s --retries=3 \
+  CMD python -c "import urllib.request;urllib.request.urlopen('http://localhost:8000/health')"
+
+CMD ["uvicorn", "narsa.serve:app", "--host", "0.0.0.0", "--port", "8000"]

@@ -1,0 +1,9 @@
+FROM apache/airflow:2.10.4-python3.11
+
+# Dependances projet (installees en tant qu'utilisateur airflow)
+COPY deploy/requirements-airflow.txt /tmp/requirements-airflow.txt
+RUN pip install --no-cache-dir --user -r /tmp/requirements-airflow.txt \
+ && rm /tmp/requirements-airflow.txt
+
+ENV PYTHONPATH=/opt/project/src
+WORKDIR /opt/project

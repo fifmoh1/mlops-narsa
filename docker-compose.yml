@@ -1,0 +1,79 @@
+name: mlops-narsa
+
+services:
+  # ------------------------------------------------------------------
+  # MLflow : suivi des experiences + registre de modeles
+  # ------------------------------------------------------------------
+  mlflow:
+    image: ghcr.io/mlflow/mlflow:v2.22.0
+    container_name: narsa-mlflow
+    command: >
+      mlflow server
+      --backend-store-uri sqlite:////mlflow/mlflow.db
+      --default-artifact-root /mlflow/mlartifacts
+      --artifacts-destination /mlflow/mlartifacts
+      --host 0.0.0.0
+      --port 5000
+    ports:
+      - "5000:5000"
+    volumes:
+      - mlflow-data:/mlflow
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://localhost:5000/health')"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  # ------------------------------------------------------------------
+  # Airflow : orchestration du pipeline (LocalExecutor, mode standalone)
+  # ------------------------------------------------------------------
+  airflow:
+    build:
+      context: .
+      dockerfile: deploy/Dockerfile.airflow
+    container_name: narsa-airflow
+    command: bash -lc "airflow standalone"
+    environment:
+      AIRFLOW__CORE__LOAD_EXAMPLES: "False"
+      AIRFLOW__CORE__DAGS_FOLDER: /opt/project/dags
+      AIRFLOW__CORE__EXECUTOR: LocalExecutor
+      AIRFLOW__WEBSERVER__EXPOSE_CONFIG: "True"
+      AIRFLOW__CORE__DEFAULT_TIMEZONE: Africa/Casablanca
+      PYTHONPATH: /opt/project/src
+      MLFLOW_TRACKING_URI: http://mlflow:5000
+      PROJECT_ROOT: /opt/project
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./dags:/opt/project/dags
+      - ./src:/opt/project/src
+      - ./config:/opt/project/config
+      - ./data:/opt/project/data
+      - airflow-home:/opt/airflow
+    depends_on:
+      mlflow:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # ------------------------------------------------------------------
+  # API de service : expose le modele "Production" du registre MLflow
+  # ------------------------------------------------------------------
+  api:
+    build:
+      context: .
+      dockerfile: deploy/Dockerfile.api
+    container_name: narsa-api
+    environment:
+      MLFLOW_TRACKING_URI: http://mlflow:5000
+      MODEL_NAME: narsa-registrations
+      MODEL_STAGE: Production
+    ports:
+      - "8000:8000"
+    depends_on:
+      - mlflow
+    restart: unless-stopped
+
+volumes:
+  mlflow-data:
+  airflow-home:

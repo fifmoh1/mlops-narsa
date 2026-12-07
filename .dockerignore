@@ -1,0 +1,14 @@
+.venv/
+.git/
+.dvc/cache/
+data/
+mlruns/
+mlartifacts/
+*.db
+notebooks/
+reports/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+PLAN_NARSA_MLOps.md

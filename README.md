@@ -1,0 +1,157 @@
+# mlops-narsa — Prévision des immatriculations de véhicules au Maroc
+
+Pipeline **MLOps** de bout en bout appliqué à des données ouvertes marocaines :
+prévision des **immatriculations de véhicules par province et par catégorie**.
+
+> Projet universitaire évalué sur **deux axes** : qualité de l'infrastructure MLOps
+> **et** qualité du modèle.
+
+---
+
+## 1. Problème
+
+La NARSA (Agence Nationale de la Sécurité Routière) publie chaque année des classeurs
+Excel sur [data.gov.ma](https://data.gov.ma) contenant l'évolution du parc automobile,
+les immatriculations par province et par catégorie de véhicule, et les permis de
+conduire délivrés.
+
+**Objectif :** à partir de ces fichiers annuels, construire un pipeline reproductible
+qui nettoie les données, entraîne un modèle de prévision, l'évalue honnêtement
+(split temporel, sans fuite), l'enregistre dans un registre de modèles et l'expose
+via une API.
+
+**Cible principale :** nombre d'immatriculations par `province × catégorie × année`.
+
+---
+
+## 2. Données
+
+| Source | Contenu | Granularité |
+|---|---|---|
+| `Trans.NARSA2021.xlsx` | parc, immatriculations, provenance, permis | province / catégorie / année |
+| `Trans.NARSA2022.xlsx` | idem | idem |
+| `Trans.NARSA2023.xlsx` | idem (feuille renommée `5`) | idem |
+
+Les fichiers sont **volontairement conservés bruts** : en-têtes fusionnés, colonnes
+bilingues FR/AR, valeurs flottantes parasites, libellés de provinces incohérents et
+dérive de mise en page d'une année sur l'autre. Ce sont ces défauts qui rendent le
+volet *validation des données* du projet pertinent.
+
+---
+
+## 3. Architecture
+
+```
+data.gov.ma (API CKAN / XLSX)
+        │
+        ▼
+  Airflow DAG ── ingest → validate → features → train → evaluate
+        │
+        ├── DVC   : versionnement des données et du pipeline
+        ├── MLflow : suivi des expériences + registre de modèles
+        ▼
+  Docker Compose : API FastAPI + serveur MLflow + Airflow
+        │
+        ▼
+  Monitoring : rapports de dérive (Evidently)
+```
+
+---
+
+## 4. Stack
+
+| Outil | Rôle |
+|---|---|
+| `uv` + Python 3.11 | environnement et dépendances verrouillées |
+| Git | versionnement du code (dépôt **local**, sans remote) |
+| DVC | versionnement des données et pipeline reproductible |
+| MLflow | suivi des expériences + registre de modèles |
+| Airflow | orchestration planifiée |
+| Pandera | validation des schémas de données |
+| Docker Compose | conteneurisation et déploiement du service |
+| FastAPI | exposition du modèle |
+| Evidently | détection de dérive |
+| pre-commit + `make ci` | intégration continue **locale** |
+
+> **Décisions structurantes :** voir [`docs/decisions/`](docs/decisions/).
+> Kubernetes a été retiré du périmètre (ADR 0004), GitHub Actions remplacé par
+> une CI locale (ADR 0003), Poetry remplacé par `uv` (ADR 0002).
+
+---
+
+## 5. Installation
+
+Prérequis : `git`, `uv`, `docker` + `docker compose`, `make`.
+
+```bash
+git clone <ce-depot> mlops-narsa && cd mlops-narsa
+
+# 1. Environnement Python
+uv sync --all-groups
+
+# 2. Récupération des données (versionnées par DVC)
+dvc pull
+
+# 3. (si pas de cache local) reconstruction complète du pipeline
+dvc repro
+```
+
+### Remote DVC local
+
+Le remote DVC est un simple dossier local (`../dvc-storage`) :
+
+```bash
+dvc remote add -d local ../dvc-storage   # déjà fait à l'init
+```
+
+---
+
+## 6. Commandes utiles
+
+| Commande | Effet |
+|---|---|
+| `make setup` | installation complète (uv + dvc pull) |
+| `make data` | ingestion + nettoyage + validation |
+| `make train` | entraînement + évaluation (MLflow) |
+| `make repro` | `dvc repro` — pipeline complet |
+| `make test` | tests unitaires |
+| `make lint` | ruff + mypy |
+| `make ci` | gate CI locale : lint + tests + `dvc repro --check` + build Docker |
+| `make up` | démarre MLflow + Airflow + API (Docker Compose) |
+| `make down` | arrête la stack |
+
+---
+
+## 7. Structure du dépôt
+
+```
+.
+├── src/narsa/            # code du pipeline
+│   ├── ingest.py         # XLSX -> parquet brut
+│   ├── clean.py          # -> panel tabulaire propre
+│   ├── validate.py       # schémas Pandera
+│   ├── features.py       # lags, croissance, encodages
+│   ├── train.py          # modèles + log MLflow
+│   ├── evaluate.py       # métriques temporelles
+│   └── serve.py          # API FastAPI
+├── dags/                 # DAG Airflow
+├── deploy/               # Dockerfiles, compose
+├── docs/                 # rapport, ADRs, schémas
+├── notebooks/            # analyse exploratoire
+├── tests/
+└── data/                 # raw / interim / curated (DVC)
+```
+
+---
+
+## 8. Références
+
+- Portail : <https://data.gov.ma>
+- API CKAN : <https://data.gov.ma/data/api/3/action/package_list>
+- Licence des données : ODbL (Open Data Commons Open Database License)
+
+---
+
+## 9. Licence
+
+Code sous licence MIT. Les données restent sous leur licence d'origine (ODbL).
