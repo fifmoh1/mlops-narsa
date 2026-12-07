@@ -106,7 +106,21 @@ dvc remote add -d local ../dvc-storage   # déjà fait à l'init
 
 ---
 
-## 6. Commandes utiles
+## 6. Interface web
+
+Une interface **responsable (mobile-first)** est servie par la même application que l'API :
+
+```
+http://localhost:8000/          # interface
+http://localhost:8000/docs      # documentation interactive de l'API
+```
+
+Elle présente les tendances observées et la projection à venir, un explorateur
+centre × catégorie avec **intervalle de prédiction**, et la liste des **centres atypiques**
+détectés. Le badge d'en-tête indique la version de modèle réellement chargée depuis le
+registre MLflow (et signale explicitement tout repli sur la persistance).
+
+## 7. Commandes utiles
 
 | Commande | Effet |
 |---|---|
@@ -117,7 +131,8 @@ dvc remote add -d local ../dvc-storage   # déjà fait à l'init
 | `make test` | tests unitaires |
 | `make lint` | ruff + mypy |
 | `make ci` | gate CI locale : lint + tests + `dvc repro --check` + build Docker |
-| `make up` | démarre MLflow + Airflow + API (Docker Compose) |
+| `make eda` | analyse exploratoire (figures + note de synthèse) |
+| `make up` | démarre MLflow + Airflow + API + interface (Docker Compose) |
 | `make down` | arrête la stack |
 
 ---
@@ -133,7 +148,11 @@ dvc remote add -d local ../dvc-storage   # déjà fait à l'init
 │   ├── features.py       # lags, croissance, encodages
 │   ├── train.py          # modèles + log MLflow
 │   ├── evaluate.py       # métriques temporelles
-│   └── serve.py          # API FastAPI
+│   ├── calibration.py    # intervalles + anomalies
+│   ├── inference.py      # variables pour une année non observée
+│   ├── serve.py          # API FastAPI
+│   ├── templates/        # interface (HTML)
+│   └── static/           # interface (CSS, JS)
 ├── dags/                 # DAG Airflow
 ├── deploy/               # Dockerfiles, compose
 ├── docs/                 # rapport, ADRs, schémas
@@ -144,7 +163,16 @@ dvc remote add -d local ../dvc-storage   # déjà fait à l'init
 
 ---
 
-## 8. Références
+## 8. Documentation
+
+| Document | Contenu |
+|---|---|
+| [`docs/rapport.md`](docs/rapport.md) | rapport complet : données, méthodologie, résultats, limites |
+| [`docs/analyse_exploratoire.md`](reports/analyse_exploratoire.md) | note d'analyse exploratoire (générée) |
+| [`docs/decisions/`](docs/decisions/) | décisions d'architecture (ADR 0001-0006) |
+| [`PLAN_NARSA_MLOps.md`](PLAN_NARSA_MLOps.md) | plan de projet et suivi |
+
+## 9. Références
 
 - Portail : <https://data.gov.ma>
 - API CKAN : <https://data.gov.ma/data/api/3/action/package_list>
@@ -152,6 +180,6 @@ dvc remote add -d local ../dvc-storage   # déjà fait à l'init
 
 ---
 
-## 9. Licence
+## 10. Licence
 
 Code sous licence MIT. Les données restent sous leur licence d'origine (ODbL).
