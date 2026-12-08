@@ -171,6 +171,7 @@ registre MLflow (et signale explicitement tout repli sur la persistance).
 | [`docs/analyse_exploratoire.md`](reports/analyse_exploratoire.md) | note d'analyse exploratoire (générée) |
 | [`docs/decisions/`](docs/decisions/) | décisions d'architecture (ADR 0001-0006) |
 | [`PLAN_NARSA_MLOps.md`](PLAN_NARSA_MLOps.md) | plan de projet et suivi |
+| [`docs/soutenance.html`](docs/soutenance.html) | support de soutenance (14 diapositives, autonome — ouvrir dans un navigateur, `Ctrl/Cmd+P` pour le PDF) |
 
 ## 9. Références
 
