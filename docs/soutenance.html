@@ -221,42 +221,131 @@ svg .ax-val{fill:#94a3b8;font-size:9.5px;font-weight:600;font-family:var(--font)
 .pillar span{font-size:.7rem;color:var(--muted);line-height:1.4}
 .pillars-note{margin:.55rem 0 0;font-size:.7rem;color:var(--muted);line-height:1.45;font-style:italic}
 .arch2 code{font-size:.85em}
+
+/* ---------- corps de texte dense ---------- */
+.lead + *{margin-top:1.05rem}
+.body-text{font-size:.87rem;line-height:1.62;color:var(--ink2);margin:.95rem 0 0;max-width:96ch}
+.body-text b{color:#fff}
+
+.cols2{display:grid;grid-template-columns:1fr 1fr;gap:.85rem}
+@media(max-width:880px){.cols2{grid-template-columns:1fr}}
+.card b.sky{color:var(--sky)}
+.card b.teal{color:var(--teal)}
+.card b.amber{color:var(--amber)}
+.cols2 .card span,.cols3 .card span{font-size:.79rem;line-height:1.5;color:var(--ink2)}
+
+/* colonne de commentaire à droite des graphiques */
+.side-notes{display:grid;gap:.62rem}
+.side-notes p{margin:0;font-size:.79rem;line-height:1.55;color:var(--ink2)}
+.side-notes b{display:block;font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;
+  color:var(--sky);margin-bottom:.12rem}
+
+/* diapositive Dérive : schéma + texte */
+.drift-body{display:grid;grid-template-columns:1.15fr .85fr;gap:1.1rem;align-items:start;margin-top:.4rem}
+@media(max-width:980px){.drift-body{grid-template-columns:1fr}}
+.drift-left{display:grid;gap:.7rem}
+.drift-text{display:grid;gap:.6rem}
+.drift-text p{margin:0;font-size:.79rem;line-height:1.55;color:var(--ink2)}
+.drift-text b{display:block;font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;
+  color:var(--teal);margin-bottom:.12rem}
+
+/* phrase de conclusion de diapositive */
+.take{margin:1rem 0 0;padding:.55rem .85rem;border-left:3px solid var(--sky);
+  background:rgba(56,189,248,.07);border-radius:0 9px 9px 0;font-size:.83rem;color:var(--ink2)}
+.take b{color:var(--sky);text-transform:uppercase;font-size:.68rem;letter-spacing:.1em;margin-right:.45rem}
+
+/* ---------- notes de l'orateur ---------- */
+.notes{display:none;margin:0;font-size:.76rem;line-height:1.55;color:#fde68a;
+  background:rgba(251,191,36,.08);border:1px solid rgba(251,191,36,.28);
+  border-radius:10px;padding:.6rem .8rem;white-space:pre-line}
+body.notes-on .notes{display:block;margin-top:1rem}
+
+/* ---------- ajustements pour densité accrue ---------- */
+.slide{padding:clamp(1.1rem,2.6vw,2.2rem) clamp(1.4rem,3vw,2.6rem)}
+h2{margin:.12rem 0 .55rem}
+.lead{font-size:clamp(.84rem,1.5vw,1rem);max-width:78ch;margin:.2rem 0 0}
+.cap{margin:.55rem 0 0;font-size:.74rem}
+.facts b{font-size:clamp(1.05rem,2vw,1.4rem)}
+svg .ax{font-size:10px}
+.legend{font-size:.73rem;margin:.45rem 0 0}
+
+@media print{
+  .notes{display:block!important;margin-top:6mm;color:#78350f!important;
+    background:#fffbeb!important;border:1px solid #fcd34d!important}
+  .take{background:#f0f9ff!important;border-left:3px solid #0369a1!important}
+}
 </style>
 </head>
 <body>
 <div class="bar" id="bar"></div>
 <main class="deck" id="deck">
 <section class="slide title">
-  <p class="kicker">Projet MLOps · data.gov.ma</p>
+  <aside class="notes">Cette diapositive reste affichée pendant l'installation. Annoncer le plan
+  en une phrase : les données, le pipeline, le résultat principal, puis ce que le système apporte
+  malgré un modèle qui perd.</aside>
+  <p class="kicker">Projet MLOps · données ouvertes du Royaume du Maroc</p>
   <h1>Prévoir les immatriculations<br><span class="hl">et rendre le pipeline fiable</span></h1>
-  <p class="lead">75 centres · 3 catégories · 2021–2023</p>
-  <div class="badges">
-    <span>81 tests</span><span>8 décisions</span><span>4 services conteneurisés</span>
-  </div>
+  <p class="lead">75 centres d'immatriculation, 3 catégories de véhicules, trois publications
+    annuelles de la NARSA sur data.gov.ma. L'objectif n'était pas seulement de prédire,
+    mais de construire un système qui survive à la publication suivante.</p>
+  <div class="badges"><span>81 tests</span><span>8 décisions documentées</span><span>4 services conteneurisés</span></div>
 </section>
 
-<section class="slide">
-  <p class="eyebrow">Les données</p>
-  <h2>638 k immatriculations, 75 centres</h2>
-  <div class="split">
-    <div>
-      <svg viewBox="0 0 780 390" role="img" aria-label="Immatriculations par année et catégorie"><line x1="58" y1="356.0" x2="768" y2="356.0" stroke="rgba(148,163,184,.15)"/><text x="48" y="360.0" text-anchor="end" class="ax">0k</text><line x1="58" y1="246.0" x2="768" y2="246.0" stroke="rgba(148,163,184,.15)"/><text x="48" y="250.0" text-anchor="end" class="ax">50k</text><line x1="58" y1="136.0" x2="768" y2="136.0" stroke="rgba(148,163,184,.15)"/><text x="48" y="140.0" text-anchor="end" class="ax">100k</text><line x1="58" y1="26.0" x2="768" y2="26.0" stroke="rgba(148,163,184,.15)"/><text x="48" y="30.0" text-anchor="end" class="ax">150k</text><rect x="104.3" y="299.2" width="44.0" height="56.8" rx="4" fill="#fbbf24" opacity=".93"><title>Motocyclettes 2021 : 25 815</title></rect><text x="126.3" y="292.2" text-anchor="middle" class="ax-val">26k</text><rect x="152.3" y="220.1" width="44.0" height="135.9" rx="4" fill="#2dd4bf" opacity=".93"><title>Véhicules utilitaires 2021 : 61 791</title></rect><text x="174.3" y="213.1" text-anchor="middle" class="ax-val">62k</text><rect x="200.3" y="45.3" width="44.0" height="310.7" rx="4" fill="#38bdf8" opacity=".93"><title>Voitures de tourisme 2021 : 141 205</title></rect><text x="222.3" y="38.3" text-anchor="middle" class="ax-val">141k</text><text x="176.3" y="379" text-anchor="middle" class="ax-strong">2021</text><rect x="341.0" y="310.3" width="44.0" height="45.7" rx="4" fill="#fbbf24" opacity=".93"><title>Motocyclettes 2022 : 20 770</title></rect><text x="363.0" y="303.3" text-anchor="middle" class="ax-val">21k</text><rect x="389.0" y="247.7" width="44.0" height="108.3" rx="4" fill="#2dd4bf" opacity=".93"><title>Véhicules utilitaires 2022 : 49 246</title></rect><text x="411.0" y="240.7" text-anchor="middle" class="ax-val">49k</text><rect x="437.0" y="49.5" width="44.0" height="306.5" rx="4" fill="#38bdf8" opacity=".93"><title>Voitures de tourisme 2022 : 139 309</title></rect><text x="459.0" y="42.5" text-anchor="middle" class="ax-val">139k</text><text x="413.0" y="379" text-anchor="middle" class="ax-strong">2022</text><rect x="577.7" y="308.9" width="44.0" height="47.1" rx="4" fill="#fbbf24" opacity=".93"><title>Motocyclettes 2023 : 21 408</title></rect><text x="599.7" y="301.9" text-anchor="middle" class="ax-val">21k</text><rect x="625.7" y="259.8" width="44.0" height="96.2" rx="4" fill="#2dd4bf" opacity=".93"><title>Véhicules utilitaires 2023 : 43 727</title></rect><text x="647.7" y="252.8" text-anchor="middle" class="ax-val">44k</text><rect x="673.7" y="58.0" width="44.0" height="298.0" rx="4" fill="#38bdf8" opacity=".93"><title>Voitures de tourisme 2023 : 135 475</title></rect><text x="695.7" y="51.0" text-anchor="middle" class="ax-val">135k</text><text x="649.7" y="379" text-anchor="middle" class="ax-strong">2023</text></svg>
-      <div class="legend"><span><i style="background:#38bdf8"></i>Voitures de tourisme</span><span><i style="background:#2dd4bf"></i>Véhicules utilitaires</span><span><i style="background:#fbbf24"></i>Motocyclettes</span></div>
-      <p class="cap">Volumes observés par catégorie. Les voitures de tourisme pèsent 65 % du total.</p>
+<section class="slide titled">
+  <p class="eyebrow">Problématique</p>
+  <h2>Deux questions, pas une</h2>
+  <p class="lead">Le sujet technique n'est pas là où on l'attend : produire une prévision est facile, la maintenir dans le temps ne l'est pas.</p>
+  <div class="cols2">
+      <div class="card"><b class="sky">Question métier</b>
+        <span>Peut-on anticiper les immatriculations d'un centre, par catégorie de véhicule,
+        pour l'année suivante ?</span></div>
+      <div class="card"><b class="teal">Question d'ingénierie</b>
+        <span>Peut-on le faire de façon reproductible, et sans se casser silencieusement
+        quand le producteur modifie la forme de ses fichiers ?</span></div>
     </div>
-    <ul class="facts">
-      <li><b>675</b><span>lignes de panel = 3 ans × 75 centres × 3 catégories</span></li>
-      <li><b>−4,2 %</b><span>recul 2023 vs 2022, marché en contraction</span></li>
-      <li><b>61 / 75</b><span>centres en baisse cette année-là</span></li>
-    </ul>
-  </div>
+    <p class="body-text">La NARSA publie chaque année des classeurs Excel : parc automobile,
+    immatriculations par centre d'immatriculation, permis de conduire délivrés. Rien n'est
+    exposé via une interface de programmation : il faut télécharger, décoder, et deviner
+    la structure. C'est ce travail de fiabilité qui structure tout le projet.</p>
+  <p class="take"><b>À retenir</b> le vrai livrable est un système qui doute, pas un chiffre.</p>
+  <aside class="notes">Insister sur le second point : c'est lui qui justifie l'arsenal MLOps. Si l'on ne livrait
+            qu'une prévision, un tableur suffirait ; c'est la tenue dans le temps qui exige validation,
+            versionnement et orchestration.</aside>
 </section>
 
-<section class="slide">
+<section class="slide ">
+  <p class="eyebrow">Les données</p>
+  <h2>638 000 immatriculations sur trois ans</h2>
+  <p class="lead">Le panel compte 675 lignes : 3 années × 75 centres × 3 catégories de véhicules. Le marché se contracte de 4.2 % entre 2022 et 2023.</p>
+  <div class="split">
+      <div>
+        <svg viewBox="0 0 780 390" role="img" aria-label="Immatriculations par année et catégorie"><line x1="58" y1="356.0" x2="768" y2="356.0" stroke="rgba(148,163,184,.15)"/><text x="48" y="360.0" text-anchor="end" class="ax">0k</text><line x1="58" y1="246.0" x2="768" y2="246.0" stroke="rgba(148,163,184,.15)"/><text x="48" y="250.0" text-anchor="end" class="ax">50k</text><line x1="58" y1="136.0" x2="768" y2="136.0" stroke="rgba(148,163,184,.15)"/><text x="48" y="140.0" text-anchor="end" class="ax">100k</text><line x1="58" y1="26.0" x2="768" y2="26.0" stroke="rgba(148,163,184,.15)"/><text x="48" y="30.0" text-anchor="end" class="ax">150k</text><rect x="104.3" y="299.2" width="44.0" height="56.8" rx="4" fill="#fbbf24" opacity=".93"><title>Motocyclettes 2021 : 25 815</title></rect><text x="126.3" y="292.2" text-anchor="middle" class="ax-val">26k</text><rect x="152.3" y="220.1" width="44.0" height="135.9" rx="4" fill="#2dd4bf" opacity=".93"><title>Véhicules utilitaires 2021 : 61 791</title></rect><text x="174.3" y="213.1" text-anchor="middle" class="ax-val">62k</text><rect x="200.3" y="45.3" width="44.0" height="310.7" rx="4" fill="#38bdf8" opacity=".93"><title>Voitures de tourisme 2021 : 141 205</title></rect><text x="222.3" y="38.3" text-anchor="middle" class="ax-val">141k</text><text x="176.3" y="379" text-anchor="middle" class="ax-strong">2021</text><rect x="341.0" y="310.3" width="44.0" height="45.7" rx="4" fill="#fbbf24" opacity=".93"><title>Motocyclettes 2022 : 20 770</title></rect><text x="363.0" y="303.3" text-anchor="middle" class="ax-val">21k</text><rect x="389.0" y="247.7" width="44.0" height="108.3" rx="4" fill="#2dd4bf" opacity=".93"><title>Véhicules utilitaires 2022 : 49 246</title></rect><text x="411.0" y="240.7" text-anchor="middle" class="ax-val">49k</text><rect x="437.0" y="49.5" width="44.0" height="306.5" rx="4" fill="#38bdf8" opacity=".93"><title>Voitures de tourisme 2022 : 139 309</title></rect><text x="459.0" y="42.5" text-anchor="middle" class="ax-val">139k</text><text x="413.0" y="379" text-anchor="middle" class="ax-strong">2022</text><rect x="577.7" y="308.9" width="44.0" height="47.1" rx="4" fill="#fbbf24" opacity=".93"><title>Motocyclettes 2023 : 21 408</title></rect><text x="599.7" y="301.9" text-anchor="middle" class="ax-val">21k</text><rect x="625.7" y="259.8" width="44.0" height="96.2" rx="4" fill="#2dd4bf" opacity=".93"><title>Véhicules utilitaires 2023 : 43 727</title></rect><text x="647.7" y="252.8" text-anchor="middle" class="ax-val">44k</text><rect x="673.7" y="58.0" width="44.0" height="298.0" rx="4" fill="#38bdf8" opacity=".93"><title>Voitures de tourisme 2023 : 135 475</title></rect><text x="695.7" y="51.0" text-anchor="middle" class="ax-val">135k</text><text x="649.7" y="379" text-anchor="middle" class="ax-strong">2023</text></svg>
+        <div class="legend"><span><i style="background:#38bdf8"></i>Voitures de tourisme</span><span><i style="background:#2dd4bf"></i>Véhicules utilitaires</span><span><i style="background:#fbbf24"></i>Motocyclettes</span></div>
+        <p class="cap">Les voitures de tourisme pèsent 65 % du volume total,
+        les véhicules utilitaires 24 %
+        et les motocyclettes 11 %.</p>
+      </div>
+      <div class="side-notes">
+        <p><b>Ce que montre le graphique</b> Toutes les catégories baissent, mais pas au même rythme :
+        les véhicules utilitaires reculent le plus fortement, les motocyclettes se stabilisent en 2023.</p>
+        <p><b>Pourquoi ça compte</b> Un modèle qui prédirait une moyenne nationale unique passerait
+        à côté de 61 centres en baisse sur 75 cette année-là.</p>
+        <p><b>Ordre de grandeur</b> Casablanca-Settat concentre à elle seule
+        36 % des immatriculations du pays.</p>
+      </div>
+    </div>
+  <p class="take"><b>À retenir</b> le marché baisse, et cette baisse est inégalement répartie sur le territoire.</p>
+  <aside class="notes">Ne pas s'attarder : ce graphique sert à donner l'échelle. Le point important est la
+            contraction, qui rend la tâche plus difficile — un modèle qui reconduit l'année précédente
+            surestime systématiquement.</aside>
+</section>
+
+<section class="slide ">
   <p class="eyebrow">Le vrai obstacle</p>
   <h2>Les fichiers changent de forme</h2>
-  <p class="sub">Rien de tout cela n'est annoncé par le producteur : il faut le découvrir et le traiter.</p>
-
+  <p class="lead">Aucune de ces dérives n'est annoncée par le producteur. Elles se découvrent en lisant les fichiers, et il faut les traiter par le code — pas par une correction manuelle annuelle.</p>
+  <div class="drift-body">
+      <div class="drift-left">
 <div class="drift">
   <div class="drift-col">
     <p class="drift-title">Fichier 2021-2022</p>
@@ -284,13 +373,48 @@ svg .ax-val{fill:#94a3b8;font-size:9.5px;font-weight:600;font-family:var(--font)
   <span class="pill">détection de la ligne d'en-tête</span>
   <span class="pill">jamais de position codée en dur</span>
 </div>
-
-  <p class="cap">Contrôle qui prouve la justesse de lecture : <b>somme des centres + service central = total déclaré</b> → 380 / 478 / 559.</p>
+</div>
+      <div class="drift-text">
+        <p><b>Deux dérives observées</b> La feuille <code>5(1)5(2)</code> devient simplement <code>5</code>
+        en 2023 ; dans la feuille des permis, la colonne de l'année se déplace de la colonne B vers C.</p>
+        <p><b>Comment c'est traité</b> Résolution du nom de feuille par alias puis par préfixe, et
+        détection des colonnes-années depuis la ligne d'en-tête. Aucune position n'est codée en dur.</p>
+        <p><b>S'y ajoutent</b> des en-têtes sur quatre lignes alternant arabe et français, des lignes de
+        régions intercalées entre les centres, et des flottants parasites
+        (<code>2950056.333333335</code>).</p>
+      </div>
+    </div>
+  <p class="take"><b>À retenir</b> la robustesse vient du fait de ne jamais supposer une position, seulement un motif.</p>
+  <aside class="notes">C'est la diapositive la plus importante pour un jury technique : elle prouve que le
+            nettoyage n'est pas décoratif. Mentionner que la normalisation des libellés donne
+            75 centres et 12 régions identiques sur les trois années, sans table de correspondance.</aside>
 </section>
 
-<section class="slide">
+<section class="slide ">
+  <p class="eyebrow">Qualité des données</p>
+  <h2>Un contrat, pas une confiance</h2>
+  <p class="lead">Deux niveaux de contrôle : la forme (schémas) et le sens (contrôles métier). Le pipeline s'arrête si l'un des deux échoue.</p>
+  <div class="cols2">
+      <div class="card"><b class="sky">Contrôles de forme — Pandera</b>
+        <span>Types, domaines autorisés, unicité de la clé (année, centre, catégorie),
+        complétude (75 centres par année), cohérence du rattachement régional.</span></div>
+      <div class="card"><b class="teal">Contrôles de sens</b>
+        <span>Somme des centres + service central = total déclaré (380 / 478 / 559) ;
+        parc total = somme des catégories ; détection des ruptures de série.</span></div>
+    </div>
+    <p class="body-text">Le contrôle comptable est celui qui a le plus servi : il prouve que la lecture
+    des fichiers est juste. Il a aussi révélé une <b>révision de définition</b> entre les publications :
+    le parc 2021 vaut 4,91 M dans le fichier 2021 et 4,06 M dans le fichier 2022. Ce point est
+    documenté, volontairement non corrigé — corriger reviendrait à inventer une donnée.</p>
+  <p class="take"><b>À retenir</b> un contrôle qui échoue vaut mieux qu'un modèle qui se trompe en silence.</p>
+  <aside class="notes">Si on demande « pourquoi ne pas avoir corrigé la révision ? » : parce qu'on ne sait pas
+            laquelle des deux valeurs est juste. On documente l'incertitude au lieu de la masquer.</aside>
+</section>
+
+<section class="slide ">
   <p class="eyebrow">Architecture</p>
   <h2>Un artefact, quatre services</h2>
+  <p class="lead">Le pipeline est le même code, exécuté de deux façons : à la demande pour développer, et planifié pour produire.</p>
 
 <div class="arch2">
   <div class="flowmap">
@@ -328,114 +452,203 @@ svg .ax-val{fill:#94a3b8;font-size:9.5px;font-weight:600;font-family:var(--font)
   </aside>
 </div>
 
+  <p class="take"><b>À retenir</b> Airflow dit <em>quand</em>, DVC dit <em>si c'est reproductible</em> — et les deux appellent les mêmes modules.</p>
+  <aside class="notes">Expliquer la séparation : Airflow orchestre (planification, reprise sur échec, historique),
+            DVC garantit la reproductibilité (cache, signature des étapes). Les quatre services sont
+            PostgreSQL, MLflow, Airflow et l'API — cette dernière servant aussi l'interface.</aside>
 </section>
 
-<section class="slide">
-  <p class="eyebrow">Résultats · test 2023</p>
+<section class="slide ">
+  <p class="eyebrow">Méthodologie</p>
+  <h2>Trois choix qui protègent le résultat</h2>
+  <p class="lead">Avec 225 observations d'apprentissage, la moindre fuite d'information produirait un résultat flatteur et faux. Trois garde-fous.</p>
+  <div class="cols3">
+      <div class="card"><b class="sky">1 · Split temporel</b>
+        <span>Apprentissage 2022, test 2023. Jamais de validation croisée aléatoire : ce serait
+        entraîner sur le futur.</span></div>
+      <div class="card"><b class="teal">2 · Cible en ratio</b>
+        <span>On prédit <code>y(t)/y(t−1)</code>, pas le niveau. Un ratio de 1 redonne la
+        persistance : le modèle part de la baseline.</span></div>
+      <div class="card"><b class="amber">3 · Réglage groupé</b>
+        <span><code>α</code> et <code>λ</code> choisis par validation croisée groupée par région :
+        une région n'est jamais des deux côtés.</span></div>
+    </div>
+    <p class="body-text">Le rétrécissement <code>ratio = 1 + λ(modèle − 1)</code> dose la confiance :
+    <code>λ = 0</code> redonne exactement la persistance, <code>λ = 1</code> fait entièrement confiance
+    au modèle. La valeur retenue est choisie par validation croisée, jamais sur l'année de test.</p>
+  <p class="take"><b>À retenir</b> on ne règle jamais rien sur les données qui servent à juger.</p>
+  <aside class="notes">C'est le point où un jury cherche l'erreur. Anticiper : « et si vous n'aviez qu'une année ?
+            » — réponse : on ne peut pas faire de validation honnête, on l'assume et on garde une
+            baseline comme filet.</aside>
+</section>
+
+<section class="slide ">
+  <p class="eyebrow">Résultats</p>
   <h2>La persistance gagne</h2>
+  <p class="lead">Sur l'année de test 2023, le meilleur modèle appris ne bat pas la simple reconduction de l'année précédente.</p>
   <div class="split">
-    <div>
-      <svg viewBox="0 0 760 330" role="img" aria-label="Comparaison WMAPE des modèles"><rect x="150" y="51.7" width="293.0" height="42.0" rx="4" fill="#2dd4bf"/><text x="140" y="76.7" text-anchor="end" class="ax-strong">Persistance</text><text x="451.0" y="76.7" class="ax-strong">10.36 %</text><rect x="150" y="145.0" width="303.2" height="42.0" rx="4" fill="#475569"/><text x="140" y="170.0" text-anchor="end" class="ax-strong">LightGBM (ratio)</text><text x="461.2" y="170.0" class="ax-strong">10.72 %</text><rect x="150" y="238.3" width="473.0" height="42.0" rx="4" fill="#475569"/><text x="140" y="263.3" text-anchor="end" class="ax-strong">Ridge (ratio)</text><text x="631.0" y="263.3" class="ax-strong">16.73 %</text><line x1="443.0" y1="18" x2="443.0" y2="306" stroke="#f43f5e" stroke-width="1.5" stroke-dasharray="4 3"/><text x="443.0" y="14" text-anchor="middle" class="ax-bad">à battre : 10.36 %</text></svg>
-      <p class="cap">WMAPE : part du volume total mal prédite. La barre teal est le champion retenu.</p>
+      <div>
+        <svg viewBox="0 0 760 330" role="img" aria-label="Comparaison WMAPE des modèles"><rect x="150" y="51.7" width="293.0" height="42.0" rx="4" fill="#2dd4bf"/><text x="140" y="76.7" text-anchor="end" class="ax-strong">Persistance</text><text x="451.0" y="76.7" class="ax-strong">10.36 %</text><rect x="150" y="145.0" width="303.2" height="42.0" rx="4" fill="#475569"/><text x="140" y="170.0" text-anchor="end" class="ax-strong">LightGBM (ratio)</text><text x="461.2" y="170.0" class="ax-strong">10.72 %</text><rect x="150" y="238.3" width="473.0" height="42.0" rx="4" fill="#475569"/><text x="140" y="263.3" text-anchor="end" class="ax-strong">Ridge (ratio)</text><text x="631.0" y="263.3" class="ax-strong">16.73 %</text><line x1="443.0" y1="18" x2="443.0" y2="306" stroke="#f43f5e" stroke-width="1.5" stroke-dasharray="4 3"/><text x="443.0" y="14" text-anchor="middle" class="ax-bad">à battre : 10.36 %</text></svg>
+        <p class="cap">WMAPE : part du volume total mal prédite. Plus bas est mieux.
+        La ligne pointillée matérialise la performance à battre.</p>
+      </div>
+      <div class="side-notes">
+        <p><b>Lecture</b> Un WMAPE de 10.36 % signifie qu'environ
+        21 000 immatriculations
+        sur 200 000 sont mal placées.</p>
+        <p><b>Écart</b> LightGBM est à 10.72 %, soit
+        <b>+0.36 point</b>. Ridge, plus contraint,
+        décroche à 16.73 %.</p>
+        <p><b>Répétition</b> Sur la seconde cible — les permis de conduire, 4 ans d'historique —
+        même verdict : 5,48 % contre 7,04 % pour LightGBM. Ce n'est donc pas un accident
+        lié à une seule série.</p>
+      </div>
     </div>
-    <div class="reading">
-      <p class="reading-title">Comment lire</p>
-      <p>Le WMAPE mesure la <b>part du volume total mal prédite</b> : 10 % signifie que sur
-         209 000 immatriculations, environ 21 000 sont mal placées.</p>
-      <p>Le meilleur modèle appris (LightGBM) est à <b>10.72 %</b>, soit
-         <b class="rose">+0.36 point</b> de moins bien que reconduire l'an dernier.</p>
-      <p class="muted">Deux cibles testées, trois familles de modèles : même verdict.</p>
-    </div>
-  </div>
+  <p class="take"><b>À retenir</b> deux cibles, trois familles de modèles : c'est la baseline qui gagne à chaque fois.</p>
+  <aside class="notes">Assumer franchement. Ne pas tenter de maquiller : le jury appréciera la rigueur.
+            Enchaîner immédiatement sur « pourquoi » — c'est la diapositive suivante.</aside>
 </section>
 
-<section class="slide">
-  <p class="eyebrow">Mais tout n'est pas si simple</p>
+<section class="slide ">
+  <p class="eyebrow">Interprétation</p>
   <h2>Meilleur sur le centre typique,<br>moins bon en agrégé</h2>
+  <p class="lead">Le résultat n'est pas binaire : le modèle appris fait mieux pour la majorité des centres, et moins bien pour les plus gros.</p>
   <div class="split">
-    <div><svg viewBox="0 0 720 380" role="img" aria-label="WMAPE global contre WMAPE du centre médian"><line x1="54" y1="346.0" x2="704" y2="346.0" stroke="rgba(148,163,184,.14)"/><text x="46" y="350.0" text-anchor="end" class="ax">0 %</text><line x1="54" y1="266.0" x2="704" y2="266.0" stroke="rgba(148,163,184,.14)"/><text x="46" y="270.0" text-anchor="end" class="ax">5 %</text><line x1="54" y1="186.0" x2="704" y2="186.0" stroke="rgba(148,163,184,.14)"/><text x="46" y="190.0" text-anchor="end" class="ax">10 %</text><line x1="54" y1="106.0" x2="704" y2="106.0" stroke="rgba(148,163,184,.14)"/><text x="46" y="110.0" text-anchor="end" class="ax">15 %</text><line x1="54" y1="26.0" x2="704" y2="26.0" stroke="rgba(148,163,184,.14)"/><text x="46" y="30.0" text-anchor="end" class="ax">20 %</text><rect x="142.5" y="180.2" width="66.0" height="165.8" rx="4" fill="#64748b"/><text x="175.5" y="173.2" text-anchor="middle" class="ax-strong">10.4</text><rect x="216.5" y="76.4" width="66.0" height="269.6" rx="4" fill="#38bdf8"/><text x="249.5" y="69.4" text-anchor="middle" class="ax-strong">16.8</text><text x="216.5" y="366" text-anchor="middle" class="ax-strong">Persistance</text><rect x="467.5" y="174.4" width="66.0" height="171.6" rx="4" fill="#64748b"/><text x="500.5" y="167.4" text-anchor="middle" class="ax-strong">10.7</text><rect x="541.5" y="113.5" width="66.0" height="232.5" rx="4" fill="#38bdf8"/><text x="574.5" y="106.5" text-anchor="middle" class="ax-strong">14.5</text><text x="541.5" y="366" text-anchor="middle" class="ax-strong">LightGBM (ratio)</text></svg><div class="legend"><span><i style="background:#64748b"></i>WMAPE global</span><span><i style="background:#38bdf8"></i>WMAPE du centre médian</span></div></div>
-    <div class="reading">
-      <p class="reading-title">Le paradoxe</p>
-      <p><b>53 %</b> des 75 centres sont
-         <b>mieux prédits</b> par LightGBM, et son WMAPE médian est meilleur de
-         <b>2.3 point</b>.</p>
-      <p>Mais l'agrégat est <b>dominé par Casablanca</b> et Rabat : y perdre quelques points
-         suffit à perdre la comparaison globale.</p>
-      <p class="muted">Toute la question est de savoir pour qui on prévoit.</p>
+      <div>
+        <svg viewBox="0 0 720 380" role="img" aria-label="WMAPE global contre WMAPE du centre médian"><line x1="54" y1="346.0" x2="704" y2="346.0" stroke="rgba(148,163,184,.14)"/><text x="46" y="350.0" text-anchor="end" class="ax">0 %</text><line x1="54" y1="266.0" x2="704" y2="266.0" stroke="rgba(148,163,184,.14)"/><text x="46" y="270.0" text-anchor="end" class="ax">5 %</text><line x1="54" y1="186.0" x2="704" y2="186.0" stroke="rgba(148,163,184,.14)"/><text x="46" y="190.0" text-anchor="end" class="ax">10 %</text><line x1="54" y1="106.0" x2="704" y2="106.0" stroke="rgba(148,163,184,.14)"/><text x="46" y="110.0" text-anchor="end" class="ax">15 %</text><line x1="54" y1="26.0" x2="704" y2="26.0" stroke="rgba(148,163,184,.14)"/><text x="46" y="30.0" text-anchor="end" class="ax">20 %</text><rect x="142.5" y="180.2" width="66.0" height="165.8" rx="4" fill="#64748b"/><text x="175.5" y="173.2" text-anchor="middle" class="ax-strong">10.4</text><rect x="216.5" y="76.4" width="66.0" height="269.6" rx="4" fill="#38bdf8"/><text x="249.5" y="69.4" text-anchor="middle" class="ax-strong">16.8</text><text x="216.5" y="366" text-anchor="middle" class="ax-strong">Persistance</text><rect x="467.5" y="174.4" width="66.0" height="171.6" rx="4" fill="#64748b"/><text x="500.5" y="167.4" text-anchor="middle" class="ax-strong">10.7</text><rect x="541.5" y="113.5" width="66.0" height="232.5" rx="4" fill="#38bdf8"/><text x="574.5" y="106.5" text-anchor="middle" class="ax-strong">14.5</text><text x="541.5" y="366" text-anchor="middle" class="ax-strong">LightGBM (ratio)</text></svg>
+        <div class="legend"><span><i style="background:#64748b"></i>WMAPE global</span><span><i style="background:#38bdf8"></i>WMAPE du centre médian</span></div>
+        <p class="cap">Comparaison du WMAPE global et du WMAPE du centre médian.</p>
+      </div>
+      <div class="side-notes">
+        <p><b>53 % des centres</b> sont mieux prédits par LightGBM, et son erreur
+        médiane est meilleure de 2.3 point.</p>
+        <p><b>Mais</b> l'agrégat est dominé par Casablanca et Rabat-Salé-Kénitra : y perdre quelques
+        points suffit à perdre la comparaison globale.</p>
+        <p><b>Et</b> l'erreur relative médiane de la persistance est de −10,8 % : elle sous-estime
+        systématiquement, parce qu'elle ignore le drift du marché.</p>
+      </div>
     </div>
-  </div>
-  <p class="cap">Le WMAPE agrégé est dominé par Casablanca ; le centre médian raconte une autre histoire.</p>
+  <p class="take"><b>À retenir</b> tout dépend de la question : prévoir le centre typique ou le volume national.</p>
+  <aside class="notes">Question probable : « votre modèle est-il meilleur ? » Réponse honnête : meilleur pour
+            le centre médian, moins bon pour l'agrégat. C'est un arbitrage métier, pas un défaut.</aside>
 </section>
 
 <section class="slide statement">
+  <aside class="notes">Marquer une pause ici. C'est la décision qui distingue le projet :
+  on ne force pas un modèle à gagner, on enregistre ce qui est réellement mesuré comme meilleur,
+  et on déplace la valeur là où elle existe vraiment.</aside>
   <p class="eyebrow">Décision de gouvernance</p>
   <h2 class="big">Le registre contient<br>le champion <span class="hl">mesuré</span>.</h2>
-  <p class="lead">La persistance est traitée comme un candidat à part entière — enregistrée, versionnée, servie.
-     Le pipeline refuse de promouvoir un modèle qui n'apprend rien.</p>
+  <p class="lead">La persistance est traitée comme un candidat à part entière : enregistrée,
+    versionnée, servie par l'API. Le pipeline refuse de promouvoir un modèle qui n'apprend rien —
+    et il le documente au lieu de le cacher.</p>
+  <p class="take"><b>À retenir</b> un système honnête est plus utile qu'un système flatteur.</p>
 </section>
 
-<section class="slide">
+<section class="slide ">
   <p class="eyebrow">Là où est la valeur</p>
   <h2>Prévoir la valeur n'apporte rien.<br>Savoir si elle est normale, oui.</h2>
+  <p class="lead">Puisqu'une prévision ponctuelle ne fait pas mieux que la veille, on déplace la valeur vers l'incertitude : des intervalles dont la couverture est <b>mesurée</b>, pas supposée.</p>
   <div class="split">
-    <div>
-      <svg viewBox="0 0 680 240" role="img" aria-label="Écart de couverture"><line x1="172.0" y1="24" x2="172.0" y2="210" stroke="rgba(148,163,184,.12)"/><line x1="267.0" y1="24" x2="267.0" y2="210" stroke="rgba(148,163,184,.12)"/><line x1="457.0" y1="24" x2="457.0" y2="210" stroke="rgba(148,163,184,.12)"/><line x1="552.0" y1="24" x2="552.0" y2="210" stroke="rgba(148,163,184,.12)"/><line x1="362.0" y1="20" x2="362.0" y2="210" stroke="rgba(148,163,184,.45)" stroke-width="1.5"/><text x="362.0" y="16" text-anchor="middle" class="ax">calibré exactement</text><rect x="362.0" y="57.0" width="118.8" height="37.8" rx="4" fill="#fbbf24" opacity=".92"/><text x="158" y="79.9" text-anchor="end" class="ax-strong">niveau annoncé 80 %</text><text x="494.8" y="79.9" text-anchor="start" class="ax-strong">87.6 % mesuré  (+7.6 pt)</text><rect x="362.0" y="147.0" width="2.0" height="37.8" rx="4" fill="#2dd4bf" opacity=".92"/><text x="158" y="169.9" text-anchor="end" class="ax-strong">niveau annoncé 95 %</text><text x="377.6" y="169.9" text-anchor="start" class="ax-strong">95.1 % mesuré  (+0.1 pt)</text><text x="172" y="232" class="ax">écart en points de pourcentage · couverture mesurée hors échantillon</text></svg>
-      <p class="cap">Intervalles par prédiction conforme, scores hors-pli, normalisés par la taille du centre.
-        L'année de test ne sert qu'à mesurer.</p>
+      <div>
+        <svg viewBox="0 0 680 240" role="img" aria-label="Écart de couverture"><line x1="172.0" y1="24" x2="172.0" y2="210" stroke="rgba(148,163,184,.12)"/><line x1="267.0" y1="24" x2="267.0" y2="210" stroke="rgba(148,163,184,.12)"/><line x1="457.0" y1="24" x2="457.0" y2="210" stroke="rgba(148,163,184,.12)"/><line x1="552.0" y1="24" x2="552.0" y2="210" stroke="rgba(148,163,184,.12)"/><line x1="362.0" y1="20" x2="362.0" y2="210" stroke="rgba(148,163,184,.45)" stroke-width="1.5"/><text x="362.0" y="16" text-anchor="middle" class="ax">calibré exactement</text><rect x="362.0" y="57.0" width="118.8" height="37.8" rx="4" fill="#fbbf24" opacity=".92"/><text x="158" y="79.9" text-anchor="end" class="ax-strong">niveau annoncé 80 %</text><text x="494.8" y="79.9" text-anchor="start" class="ax-strong">87.6 % mesuré  (+7.6 pt)</text><rect x="362.0" y="147.0" width="2.0" height="37.8" rx="4" fill="#2dd4bf" opacity=".92"/><text x="158" y="169.9" text-anchor="end" class="ax-strong">niveau annoncé 95 %</text><text x="377.6" y="169.9" text-anchor="start" class="ax-strong">95.1 % mesuré  (+0.1 pt)</text><text x="172" y="232" class="ax">écart en points de pourcentage · couverture mesurée hors échantillon</text></svg>
+        <p class="cap">Écart entre la couverture mesurée et le niveau annoncé, en points de pourcentage.
+        Une barre nulle signifie un intervalle parfaitement calibré.</p>
+      </div>
+      <div class="side-notes">
+        <p><b>Niveau 95 %</b> écart de +0.1 point : l'intervalle tient sa promesse.</p>
+        <p><b>Niveau 80 %</b> écart de +7.6 point : il sur-couvre, car les erreurs de 2022
+        étaient plus dispersées que celles de 2023.</p>
+        <p><b>Choix assumé</b> on ne réétalonne pas pour faire joli : des intervalles trop prudents
+        sont acceptables, des intervalles qui mentent ne le sont pas.</p>
+        <p><b>Méthode</b> prédiction conforme, scores calculés hors-pli, normalisés par la taille du centre.</p>
+      </div>
     </div>
-    <ul class="facts">
-      <li><b>11 / 225</b><span>centres hors bande à 95 % (4.9 %, 5 % attendus)</span></li>
-      <li><b>±52 %</b><span>demi-largeur de l'intervalle 95 %, proportionnée au centre</span></li>
-    </ul>
-  </div>
+  <p class="take"><b>À retenir</b> la couverture est une garantie en échantillon fini, et elle est vérifiée hors échantillon.</p>
+  <aside class="notes">Le point technique à souligner : les scores de calibration proviennent des plis de validation
+            sur 2022, jamais de 2023. C'est ce qui distingue une vraie garantie d'une auto-évaluation.</aside>
 </section>
 
-<section class="slide">
-  <p class="eyebrow">Ce que ça donne</p>
-  <h2>Centres atypiques détectés</h2>
+<section class="slide ">
+  <p class="eyebrow">Exploitation</p>
+  <h2>Ce que ça donne concrètement</h2>
+  <p class="lead">Les centres dont la valeur observée sort de l'intervalle à 95 % deviennent une liste de travail, courte et priorisée.</p>
   <svg viewBox="0 0 800 370" role="img" aria-label="Écart des centres atypiques"><line x1="447.0" y1="14" x2="447.0" y2="348" stroke="rgba(148,163,184,.3)"/><line x1="447.0" y1="37.9" x2="744.0" y2="37.9" stroke="#2dd4bf" stroke-width="2.5"/><circle cx="744.0" cy="37.9" r="5" fill="#2dd4bf"/><text x="140" y="41.9" text-anchor="end" class="ax">Midar</text><text x="754.0" y="41.9" text-anchor="start" class="ax-strong">+134 %</text><line x1="447.0" y1="85.6" x2="612.5" y2="85.6" stroke="#2dd4bf" stroke-width="2.5"/><circle cx="612.5" cy="85.6" r="5" fill="#2dd4bf"/><text x="140" y="89.6" text-anchor="end" class="ax">Benghrir</text><text x="622.5" y="89.6" text-anchor="start" class="ax-strong">+75 %</text><line x1="447.0" y1="133.3" x2="609.1" y2="133.3" stroke="#2dd4bf" stroke-width="2.5"/><circle cx="609.1" cy="133.3" r="5" fill="#2dd4bf"/><text x="140" y="137.3" text-anchor="end" class="ax">Berkane</text><text x="619.1" y="137.3" text-anchor="start" class="ax-strong">+73 %</text><line x1="447.0" y1="181.0" x2="310.4" y2="181.0" stroke="#f43f5e" stroke-width="2.5"/><circle cx="310.4" cy="181.0" r="5" fill="#f43f5e"/><text x="140" y="185.0" text-anchor="end" class="ax">TATA</text><text x="300.4" y="185.0" text-anchor="end" class="ax-strong">-62 %</text><line x1="447.0" y1="228.7" x2="583.5" y2="228.7" stroke="#2dd4bf" stroke-width="2.5"/><circle cx="583.5" cy="228.7" r="5" fill="#2dd4bf"/><text x="140" y="232.7" text-anchor="end" class="ax">Taroudannt</text><text x="593.5" y="232.7" text-anchor="start" class="ax-strong">+62 %</text><line x1="447.0" y1="276.4" x2="311.1" y2="276.4" stroke="#f43f5e" stroke-width="2.5"/><circle cx="311.1" cy="276.4" r="5" fill="#f43f5e"/><text x="140" y="280.4" text-anchor="end" class="ax">El Kelâa des Sraghna</text><text x="301.1" y="280.4" text-anchor="end" class="ax-strong">-61 %</text><line x1="447.0" y1="324.1" x2="582.3" y2="324.1" stroke="#2dd4bf" stroke-width="2.5"/><circle cx="582.3" cy="324.1" r="5" fill="#2dd4bf"/><text x="140" y="328.1" text-anchor="end" class="ax">Azrou</text><text x="592.3" y="328.1" text-anchor="start" class="ax-strong">+61 %</text></svg>
-  <div class="legend"><span><i style="background:#2dd4bf"></i>au-dessus de l'attendu</span><span><i style="background:#f43f5e"></i>en-dessous de l'attendu</span></div>
-  <p class="cap">Deux lectures possibles, toutes deux utiles : erreur de saisie dans la publication, ou choc local réel.
-     Le système ne tranche pas — il pose la question.</p>
+    <div class="legend"><span><i style="background:#2dd4bf"></i>au-dessus de l'attendu</span><span><i style="background:#f43f5e"></i>en-dessous de l'attendu</span></div>
+    <p class="body-text">11 centres sur 225 observations sortent de la bande, soit
+    4.9 % — cohérent avec les 5 % attendus théoriquement. Chaque écart
+    admet deux lectures : une erreur de saisie dans la publication, ou un choc local réel
+    (ouverture d'un centre, campagne de contrôle, effet réglementaire).</p>
+  <p class="take"><b>À retenir</b> le système ne tranche pas : il pose la question au bon endroit.</p>
+  <aside class="notes">Exemple à citer : Midar, motocyclettes, 192 observés contre 82 attendus (+134 %).
+            À l'inverse TATA, véhicules utilitaires, 18 contre 47 (−62 %). Les deux méritent un appel
+            au producteur.</aside>
 </section>
 
-<section class="slide">
+<section class="slide ">
   <p class="eyebrow">Reproductibilité</p>
   <h2>La preuve, pas la promesse</h2>
+  <p class="lead">N'importe qui doit pouvoir reconstruire le pipeline et retrouver les mêmes chiffres, sur une autre machine, sans intervention manuelle.</p>
   <div class="split">
-    <pre><span class="c"># reconstruire</span>
-uv sync --all-groups
-dvc pull
-dvc repro
+      <pre><span class="c"># reconstruire depuis zéro</span>
+uv sync --all-groups   <span class="c">Python 3.11 épinglé</span>
+dvc pull               <span class="c">données versionnées</span>
+dvc repro              <span class="c">5 étapes, cache DVC</span>
 
-<span class="c"># gate unique</span>
-make ci</pre>
-    <ul class="facts">
-      <li><b>81</b><span>tests, dont l'égalité stricte entraînement / inférence</span></li>
-      <li><b>4 / 4</b><span>services sains · DAG <span class="ok">state=success</span></span></li>
-      <li><b>0</b><span>écart entre le rapport et le modèle : le support est généré depuis les artefacts</span></li>
-    </ul>
-  </div>
+<span class="c"># gate unique, tout ou rien</span>
+make ci                <span class="c">lint · types · 81 tests · build</span></pre>
+      <div class="side-notes">
+        <p><b>Le test qui compte</b> les variables d'inférence pour 2023 doivent être
+        <b>strictement égales</b> à celles de l'entraînement (tolérance 1e-9). Le
+        <i>training-serving skew</i> est verrouillé par un test, pas par une relecture.</p>
+        <p><b>Propriété séparée</b> DVC possède les données, Git possède les rapports : le
+        <i>diff</i> d'un JSON de résultats a une vraie valeur de lecture.</p>
+        <p><b>Vérifié</b> le DAG Airflow a été rejoué après migration PostgreSQL :
+        <span class="ok">state = success</span>.</p>
+      </div>
+    </div>
+  <p class="take"><b>À retenir</b> « ça marche chez moi » n'est pas un argument : une seule commande le prouve.</p>
+  <aside class="notes">Mentionner que le support de cette soutenance est lui-même généré depuis les artefacts :
+            les chiffres affichés ne peuvent pas diverger de ceux du modèle.</aside>
 </section>
 
-<section class="slide">
-  <p class="eyebrow">Limites, énoncées</p>
+<section class="slide ">
+  <p class="eyebrow">Limites</p>
   <h2>Ce que le projet ne fait pas</h2>
+  <p class="lead">Énoncer les limites fait partie du livrable : elles délimitent la portée des conclusions.</p>
   <div class="cols3">
-    <div class="card"><b>225 observations</b><span>Conclusion robuste, intervalles approximatifs.</span></div>
-    <div class="card"><b>Une seule année de test</b><span>Pas de mesure de stabilité inter-annuelle.</span></div>
-    <div class="card"><b>Pas de montée en charge</b><span>Un conteneur API, pas de réplication.</span></div>
-  </div>
-  <p class="cap">Révision des données sources non corrigée : le parc 2021 vaut 4,91 M dans le fichier 2021 et 4,06 M dans celui de 2022. Documenté, pas lissé.</p>
+      <div class="card"><b>225 observations</b><span>Conclusion robuste car répétée sur deux cibles,
+        mais intervalles approximatifs.</span></div>
+      <div class="card"><b>Une seule année de test</b><span>Impossible de mesurer la stabilité
+        inter-annuelle de la performance.</span></div>
+      <div class="card"><b>Pas de montée en charge</b><span>Un seul conteneur d'API, pas de
+        réplication ni de cluster.</span></div>
+    </div>
+    <p class="body-text">Deux précisions importantes. D'abord, la <b>géographie n'est pas administrative</b> :
+    Casa Nord, Casa Est, Casa Sud et Casa Bernoussi sont des centres d'immatriculation, pas des provinces.
+    Ensuite, la <b>révision des données sources n'est pas corrigée</b> : le parc 2021 diffère de 18 %
+    entre deux publications successives, et l'on préfère documenter cet écart plutôt que le lisser.</p>
+  <p class="take"><b>À retenir</b> les limites sont explicites parce qu'elles conditionnent l'usage qu'on peut faire du système.</p>
+  <aside class="notes">Si on demande « quelle serait la première amélioration ? » : disposer de plus d'années,
+            pas d'un modèle plus complexe. Le facteur limitant est la donnée.</aside>
 </section>
 
 <section class="slide title end">
+  <aside class="notes">Conclure en une phrase : le projet démontre moins une performance qu'une
+  discipline. Puis ouvrir sur la suite : la publication 2024 apportera la première vraie
+  validation hors échantillon.</aside>
+  <p class="eyebrow">Conclusion</p>
   <h2 class="big">Moins un concours de performance<br>qu'un ensemble de <span class="hl">garde-fous</span>.</h2>
-  <p class="lead">Merci — questions bienvenues.</p>
+  <p class="lead">Le pipeline constate que la simplicité gagne, l'enregistre comme champion,
+    et déplace la valeur vers ce qu'un modèle apporte réellement : des intervalles à garantie
+    de couverture, et la détection de ce qui sort de la norme.</p>
+  <p class="lead">La prochaine publication de la NARSA fournira la première validation
+    véritablement hors échantillon.</p>
+  <p class="take"><b>À retenir</b> un bon système MLOps dit aussi « je ne sais pas mieux faire ».</p>
 </section></main>
 <nav class="nav">
   <button id="prev" aria-label="Précédent">←</button>
-  <span id="count">1 / 12</span>
+  <span id="count">1 / 15</span>
   <button id="next" aria-label="Suivant">→</button>
 </nav>
 <script>
@@ -455,7 +668,9 @@ document.getElementById('prev').onclick=()=>show(i-1);
 addEventListener('keydown',e=>{
  if(['ArrowRight','ArrowDown','PageDown',' ','Enter'].includes(e.key)){e.preventDefault();show(i+1);}
  if(['ArrowLeft','ArrowUp','PageUp','Backspace'].includes(e.key)){e.preventDefault();show(i-1);}
- if(e.key==='Home')show(0); if(e.key==='End')show(slides.length-1);});
+ if(e.key==='Home')show(0); if(e.key==='End')show(slides.length-1);
+ if(e.key==='n'||e.key==='N'){document.body.classList.toggle('notes-on');}
+ if(e.key==='?'){alert('Fleches: naviguer | N: notes | Ctrl+Cmd+P: PDF');}});
 show(Number.isNaN(start) ? 0 : start - 1);
 </script>
 </body>

@@ -454,167 +454,342 @@ def build() -> Path:
     report, calibration = data["report"], data["calibration"]
     totals = data["totals"]
     last_year = int(totals.index[-1])
-    first_year = int(totals.index[0])
     grand = {key: int(totals[key].sum()) for key in totals.columns}
     total_all = sum(grand.values())
+    yoy = (totals.loc[last_year].sum() / totals.loc[last_year - 1].sum() - 1) * 100
     lightgbm = report["models"]["lightgbm_ratio"]
     persistence = report["models"]["persistence_ratio"]
+    ridge = report["models"]["ridge_ratio"]
+    coverage = calibration["empirical_coverage"]
+    anomalies_count = len(data["anomalies"])
+    share_centers = 100 * lightgbm["share_centers_beaten"]
+    gap80 = coverage["80"] * 100 - 80
+    gap95 = coverage["95"] * 100 - 95
+
+    def slide(
+        eyebrow: str,
+        headline: str,
+        lead: str,
+        body: str,
+        take: str,
+        notes: str,
+        extra_class: str = "",
+    ) -> str:
+        return f"""
+<section class="slide {extra_class}">
+  <p class="eyebrow">{eyebrow}</p>
+  <h2>{headline}</h2>
+  <p class="lead">{lead}</p>
+  {body}
+  <p class="take"><b>À retenir</b> {take}</p>
+  <aside class="notes">{notes}</aside>
+</section>"""
+
     slides = [
         # 1 — titre
-        f"""
+        """
 <section class="slide title">
-  <p class="kicker">Projet MLOps · data.gov.ma</p>
+  <aside class="notes">Cette diapositive reste affichée pendant l'installation. Annoncer le plan
+  en une phrase : les données, le pipeline, le résultat principal, puis ce que le système apporte
+  malgré un modèle qui perd.</aside>
+  <p class="kicker">Projet MLOps · données ouvertes du Royaume du Maroc</p>
   <h1>Prévoir les immatriculations<br><span class="hl">et rendre le pipeline fiable</span></h1>
-  <p class="lead">75 centres · 3 catégories · {first_year}–{last_year}</p>
-  <div class="badges">
-    <span>81 tests</span><span>8 décisions</span><span>4 services conteneurisés</span>
-  </div>
+  <p class="lead">75 centres d'immatriculation, 3 catégories de véhicules, trois publications
+    annuelles de la NARSA sur data.gov.ma. L'objectif n'était pas seulement de prédire,
+    mais de construire un système qui survive à la publication suivante.</p>
+  <div class="badges"><span>81 tests</span><span>8 décisions documentées</span><span>4 services conteneurisés</span></div>
 </section>""",
-        # 2 — volume + graphique
-        f"""
-<section class="slide">
-  <p class="eyebrow">Les données</p>
-  <h2>{total_all // 1000} k immatriculations, {len(data["panel"]["center_key"].unique())} centres</h2>
-  <div class="split">
-    <div>
-      {chart_yearly_by_category(totals)}
-      {legend_categories()}
-      <p class="cap">Volumes observés par catégorie. Les voitures de tourisme pèsent {100 * grand["voitures_tourisme"] / total_all:.0f} % du total.</p>
+        slide(
+            "Problématique",
+            "Deux questions, pas une",
+            "Le sujet technique n'est pas là où on l'attend : produire une prévision est facile, "
+            "la maintenir dans le temps ne l'est pas.",
+            """<div class="cols2">
+      <div class="card"><b class="sky">Question métier</b>
+        <span>Peut-on anticiper les immatriculations d'un centre, par catégorie de véhicule,
+        pour l'année suivante ?</span></div>
+      <div class="card"><b class="teal">Question d'ingénierie</b>
+        <span>Peut-on le faire de façon reproductible, et sans se casser silencieusement
+        quand le producteur modifie la forme de ses fichiers ?</span></div>
     </div>
-    <ul class="facts">
-      <li><b>675</b><span>lignes de panel = 3 ans × 75 centres × 3 catégories</span></li>
-      <li><b>−4,2 %</b><span>recul 2023 vs 2022, marché en contraction</span></li>
-      <li><b>61 / 75</b><span>centres en baisse cette année-là</span></li>
-    </ul>
-  </div>
-</section>""",
-        # 3 — derive de schema
-        f"""
-<section class="slide">
-  <p class="eyebrow">Le vrai obstacle</p>
-  <h2>Les fichiers changent de forme</h2>
-  <p class="sub">Rien de tout cela n'est annoncé par le producteur : il faut le découvrir et le traiter.</p>
-  {diagram_drift()}
-  <p class="cap">Contrôle qui prouve la justesse de lecture : <b>somme des centres + service central = total déclaré</b> → 380 / 478 / 559.</p>
-</section>""",
-        # 4 — architecture
-        f"""
-<section class="slide">
-  <p class="eyebrow">Architecture</p>
-  <h2>Un artefact, quatre services</h2>
-  {diagram_architecture()}
-</section>""",
-        # 5 — le verdict
-        f"""
-<section class="slide">
-  <p class="eyebrow">Résultats · test 2023</p>
-  <h2>La persistance gagne</h2>
-  <div class="split">
-    <div>
-      {chart_model_wmape(report)}
-      <p class="cap">WMAPE : part du volume total mal prédite. La barre teal est le champion retenu.</p>
+    <p class="body-text">La NARSA publie chaque année des classeurs Excel : parc automobile,
+    immatriculations par centre d'immatriculation, permis de conduire délivrés. Rien n'est
+    exposé via une interface de programmation : il faut télécharger, décoder, et deviner
+    la structure. C'est ce travail de fiabilité qui structure tout le projet.</p>""",
+            "le vrai livrable est un système qui doute, pas un chiffre.",
+            """Insister sur le second point : c'est lui qui justifie l'arsenal MLOps. Si l'on ne livrait
+            qu'une prévision, un tableur suffirait ; c'est la tenue dans le temps qui exige validation,
+            versionnement et orchestration.""",
+            "titled",
+        ),
+        slide(
+            "Les données",
+            f"{total_all // 1000} 000 immatriculations sur trois ans",
+            f"Le panel compte 675 lignes : 3 années × 75 centres × 3 catégories de véhicules. "
+            f"Le marché se contracte de {abs(yoy):.1f} % entre 2022 et 2023.",
+            f"""<div class="split">
+      <div>
+        {chart_yearly_by_category(totals)}
+        {legend_categories()}
+        <p class="cap">Les voitures de tourisme pèsent {100 * grand["voitures_tourisme"] / total_all:.0f} % du volume total,
+        les véhicules utilitaires {100 * grand["vehicules_utilitaires"] / total_all:.0f} %
+        et les motocyclettes {100 * grand["motocyclettes"] / total_all:.0f} %.</p>
+      </div>
+      <div class="side-notes">
+        <p><b>Ce que montre le graphique</b> Toutes les catégories baissent, mais pas au même rythme :
+        les véhicules utilitaires reculent le plus fortement, les motocyclettes se stabilisent en 2023.</p>
+        <p><b>Pourquoi ça compte</b> Un modèle qui prédirait une moyenne nationale unique passerait
+        à côté de 61 centres en baisse sur 75 cette année-là.</p>
+        <p><b>Ordre de grandeur</b> Casablanca-Settat concentre à elle seule
+        {100 * data["regions"].iloc[0] / totals.loc[last_year].sum():.0f} % des immatriculations du pays.</p>
+      </div>
+    </div>""",
+            "le marché baisse, et cette baisse est inégalement répartie sur le territoire.",
+            """Ne pas s'attarder : ce graphique sert à donner l'échelle. Le point important est la
+            contraction, qui rend la tâche plus difficile — un modèle qui reconduit l'année précédente
+            surestime systématiquement.""",
+        ),
+        slide(
+            "Le vrai obstacle",
+            "Les fichiers changent de forme",
+            "Aucune de ces dérives n'est annoncée par le producteur. Elles se découvrent en lisant "
+            "les fichiers, et il faut les traiter par le code — pas par une correction manuelle annuelle.",
+            f"""<div class="drift-body">
+      <div class="drift-left">{diagram_drift()}</div>
+      <div class="drift-text">
+        <p><b>Deux dérives observées</b> La feuille <code>5(1)5(2)</code> devient simplement <code>5</code>
+        en 2023 ; dans la feuille des permis, la colonne de l'année se déplace de la colonne B vers C.</p>
+        <p><b>Comment c'est traité</b> Résolution du nom de feuille par alias puis par préfixe, et
+        détection des colonnes-années depuis la ligne d'en-tête. Aucune position n'est codée en dur.</p>
+        <p><b>S'y ajoutent</b> des en-têtes sur quatre lignes alternant arabe et français, des lignes de
+        régions intercalées entre les centres, et des flottants parasites
+        (<code>2950056.333333335</code>).</p>
+      </div>
+    </div>""",
+            "la robustesse vient du fait de ne jamais supposer une position, seulement un motif.",
+            """C'est la diapositive la plus importante pour un jury technique : elle prouve que le
+            nettoyage n'est pas décoratif. Mentionner que la normalisation des libellés donne
+            75 centres et 12 régions identiques sur les trois années, sans table de correspondance.""",
+        ),
+        slide(
+            "Qualité des données",
+            "Un contrat, pas une confiance",
+            "Deux niveaux de contrôle : la forme (schémas) et le sens (contrôles métier). "
+            "Le pipeline s'arrête si l'un des deux échoue.",
+            """<div class="cols2">
+      <div class="card"><b class="sky">Contrôles de forme — Pandera</b>
+        <span>Types, domaines autorisés, unicité de la clé (année, centre, catégorie),
+        complétude (75 centres par année), cohérence du rattachement régional.</span></div>
+      <div class="card"><b class="teal">Contrôles de sens</b>
+        <span>Somme des centres + service central = total déclaré (380 / 478 / 559) ;
+        parc total = somme des catégories ; détection des ruptures de série.</span></div>
     </div>
-    <div class="reading">
-      <p class="reading-title">Comment lire</p>
-      <p>Le WMAPE mesure la <b>part du volume total mal prédite</b> : 10 % signifie que sur
-         209 000 immatriculations, environ 21 000 sont mal placées.</p>
-      <p>Le meilleur modèle appris (LightGBM) est à <b>{lightgbm["wmape"]:.2f} %</b>, soit
-         <b class="rose">+{lightgbm["wmape"] - persistence["wmape"]:.2f} point</b> de moins bien que reconduire l'an dernier.</p>
-      <p class="muted">Deux cibles testées, trois familles de modèles : même verdict.</p>
+    <p class="body-text">Le contrôle comptable est celui qui a le plus servi : il prouve que la lecture
+    des fichiers est juste. Il a aussi révélé une <b>révision de définition</b> entre les publications :
+    le parc 2021 vaut 4,91 M dans le fichier 2021 et 4,06 M dans le fichier 2022. Ce point est
+    documenté, volontairement non corrigé — corriger reviendrait à inventer une donnée.</p>""",
+            "un contrôle qui échoue vaut mieux qu'un modèle qui se trompe en silence.",
+            """Si on demande « pourquoi ne pas avoir corrigé la révision ? » : parce qu'on ne sait pas
+            laquelle des deux valeurs est juste. On documente l'incertitude au lieu de la masquer.""",
+        ),
+        slide(
+            "Architecture",
+            "Un artefact, quatre services",
+            "Le pipeline est le même code, exécuté de deux façons : à la demande pour développer, "
+            "et planifié pour produire.",
+            diagram_architecture(),
+            "Airflow dit <em>quand</em>, DVC dit <em>si c'est reproductible</em> — et les deux appellent les mêmes modules.",
+            """Expliquer la séparation : Airflow orchestre (planification, reprise sur échec, historique),
+            DVC garantit la reproductibilité (cache, signature des étapes). Les quatre services sont
+            PostgreSQL, MLflow, Airflow et l'API — cette dernière servant aussi l'interface.""",
+        ),
+        slide(
+            "Méthodologie",
+            "Trois choix qui protègent le résultat",
+            "Avec 225 observations d'apprentissage, la moindre fuite d'information produirait un "
+            "résultat flatteur et faux. Trois garde-fous.",
+            """<div class="cols3">
+      <div class="card"><b class="sky">1 · Split temporel</b>
+        <span>Apprentissage 2022, test 2023. Jamais de validation croisée aléatoire : ce serait
+        entraîner sur le futur.</span></div>
+      <div class="card"><b class="teal">2 · Cible en ratio</b>
+        <span>On prédit <code>y(t)/y(t−1)</code>, pas le niveau. Un ratio de 1 redonne la
+        persistance : le modèle part de la baseline.</span></div>
+      <div class="card"><b class="amber">3 · Réglage groupé</b>
+        <span><code>α</code> et <code>λ</code> choisis par validation croisée groupée par région :
+        une région n'est jamais des deux côtés.</span></div>
     </div>
-  </div>
-</section>""",
-        # 6 — nuance
-        f"""
-<section class="slide">
-  <p class="eyebrow">Mais tout n'est pas si simple</p>
-  <h2>Meilleur sur le centre typique,<br>moins bon en agrégé</h2>
-  <div class="split">
-    <div>{chart_median_vs_global(report)}{legend_median()}</div>
-    <div class="reading">
-      <p class="reading-title">Le paradoxe</p>
-      <p><b>{100 * lightgbm["share_centers_beaten"]:.0f} %</b> des 75 centres sont
-         <b>mieux prédits</b> par LightGBM, et son WMAPE médian est meilleur de
-         <b>{(persistence["median_center_wmape_model"] - lightgbm["median_center_wmape_model"]):.1f} point</b>.</p>
-      <p>Mais l'agrégat est <b>dominé par Casablanca</b> et Rabat : y perdre quelques points
-         suffit à perdre la comparaison globale.</p>
-      <p class="muted">Toute la question est de savoir pour qui on prévoit.</p>
-    </div>
-  </div>
-  <p class="cap">Le WMAPE agrégé est dominé par Casablanca ; le centre médian raconte une autre histoire.</p>
-</section>""",
-        # 7 — decisison
+    <p class="body-text">Le rétrécissement <code>ratio = 1 + λ(modèle − 1)</code> dose la confiance :
+    <code>λ = 0</code> redonne exactement la persistance, <code>λ = 1</code> fait entièrement confiance
+    au modèle. La valeur retenue est choisie par validation croisée, jamais sur l'année de test.</p>""",
+            "on ne règle jamais rien sur les données qui servent à juger.",
+            """C'est le point où un jury cherche l'erreur. Anticiper : « et si vous n'aviez qu'une année ?
+            » — réponse : on ne peut pas faire de validation honnête, on l'assume et on garde une
+            baseline comme filet.""",
+        ),
+        slide(
+            "Résultats",
+            "La persistance gagne",
+            "Sur l'année de test 2023, le meilleur modèle appris ne bat pas la simple reconduction "
+            "de l'année précédente.",
+            f"""<div class="split">
+      <div>
+        {chart_model_wmape(report)}
+        <p class="cap">WMAPE : part du volume total mal prédite. Plus bas est mieux.
+        La ligne pointillée matérialise la performance à battre.</p>
+      </div>
+      <div class="side-notes">
+        <p><b>Lecture</b> Un WMAPE de {persistence["wmape"]:.2f} % signifie qu'environ
+        {round(persistence["wmape"] * totals.loc[last_year].sum() / 100 / 1000)} 000 immatriculations
+        sur {totals.loc[last_year].sum() // 1000} 000 sont mal placées.</p>
+        <p><b>Écart</b> LightGBM est à {lightgbm["wmape"]:.2f} %, soit
+        <b>{lightgbm["wmape"] - persistence["wmape"]:+.2f} point</b>. Ridge, plus contraint,
+        décroche à {ridge["wmape"]:.2f} %.</p>
+        <p><b>Répétition</b> Sur la seconde cible — les permis de conduire, 4 ans d'historique —
+        même verdict : 5,48 % contre 7,04 % pour LightGBM. Ce n'est donc pas un accident
+        lié à une seule série.</p>
+      </div>
+    </div>""",
+            "deux cibles, trois familles de modèles : c'est la baseline qui gagne à chaque fois.",
+            """Assumer franchement. Ne pas tenter de maquiller : le jury appréciera la rigueur.
+            Enchaîner immédiatement sur « pourquoi » — c'est la diapositive suivante.""",
+        ),
+        slide(
+            "Interprétation",
+            "Meilleur sur le centre typique,<br>moins bon en agrégé",
+            "Le résultat n'est pas binaire : le modèle appris fait mieux pour la majorité des centres, "
+            "et moins bien pour les plus gros.",
+            f"""<div class="split">
+      <div>
+        {chart_median_vs_global(report)}
+        {legend_median()}
+        <p class="cap">Comparaison du WMAPE global et du WMAPE du centre médian.</p>
+      </div>
+      <div class="side-notes">
+        <p><b>{share_centers:.0f} % des centres</b> sont mieux prédits par LightGBM, et son erreur
+        médiane est meilleure de {persistence["median_center_wmape_model"] - lightgbm["median_center_wmape_model"]:.1f} point.</p>
+        <p><b>Mais</b> l'agrégat est dominé par Casablanca et Rabat-Salé-Kénitra : y perdre quelques
+        points suffit à perdre la comparaison globale.</p>
+        <p><b>Et</b> l'erreur relative médiane de la persistance est de −10,8 % : elle sous-estime
+        systématiquement, parce qu'elle ignore le drift du marché.</p>
+      </div>
+    </div>""",
+            "tout dépend de la question : prévoir le centre typique ou le volume national.",
+            """Question probable : « votre modèle est-il meilleur ? » Réponse honnête : meilleur pour
+            le centre médian, moins bon pour l'agrégat. C'est un arbitrage métier, pas un défaut.""",
+        ),
         """
 <section class="slide statement">
+  <aside class="notes">Marquer une pause ici. C'est la décision qui distingue le projet :
+  on ne force pas un modèle à gagner, on enregistre ce qui est réellement mesuré comme meilleur,
+  et on déplace la valeur là où elle existe vraiment.</aside>
   <p class="eyebrow">Décision de gouvernance</p>
   <h2 class="big">Le registre contient<br>le champion <span class="hl">mesuré</span>.</h2>
-  <p class="lead">La persistance est traitée comme un candidat à part entière — enregistrée, versionnée, servie.
-     Le pipeline refuse de promouvoir un modèle qui n'apprend rien.</p>
+  <p class="lead">La persistance est traitée comme un candidat à part entière : enregistrée,
+    versionnée, servie par l'API. Le pipeline refuse de promouvoir un modèle qui n'apprend rien —
+    et il le documente au lieu de le cacher.</p>
+  <p class="take"><b>À retenir</b> un système honnête est plus utile qu'un système flatteur.</p>
 </section>""",
-        # 8 — valeur : couverture
-        f"""
-<section class="slide">
-  <p class="eyebrow">Là où est la valeur</p>
-  <h2>Prévoir la valeur n'apporte rien.<br>Savoir si elle est normale, oui.</h2>
-  <div class="split">
-    <div>
-      {chart_coverage(calibration)}
-      <p class="cap">Intervalles par prédiction conforme, scores hors-pli, normalisés par la taille du centre.
-        L'année de test ne sert qu'à mesurer.</p>
-    </div>
-    <ul class="facts">
-      <li><b>{len(data["anomalies"])} / 225</b><span>centres hors bande à 95 % ({100 * len(data["anomalies"]) / 225:.1f} %, 5 % attendus)</span></li>
-      <li><b>±{100 * calibration["intervals"]["95"]["half_width_ratio"]:.0f} %</b><span>demi-largeur de l'intervalle 95 %, proportionnée au centre</span></li>
-    </ul>
-  </div>
-</section>""",
-        # 9 — anomalies
-        f"""
-<section class="slide">
-  <p class="eyebrow">Ce que ça donne</p>
-  <h2>Centres atypiques détectés</h2>
-  {chart_anomalies(data["anomalies"])}
-  {legend_anomalies()}
-  <p class="cap">Deux lectures possibles, toutes deux utiles : erreur de saisie dans la publication, ou choc local réel.
-     Le système ne tranche pas — il pose la question.</p>
-</section>""",
-        # 10 — reproductibilite
-        """
-<section class="slide">
-  <p class="eyebrow">Reproductibilité</p>
-  <h2>La preuve, pas la promesse</h2>
-  <div class="split">
-    <pre><span class="c"># reconstruire</span>
-uv sync --all-groups
-dvc pull
-dvc repro
+        slide(
+            "Là où est la valeur",
+            "Prévoir la valeur n'apporte rien.<br>Savoir si elle est normale, oui.",
+            "Puisqu'une prévision ponctuelle ne fait pas mieux que la veille, on déplace la valeur "
+            "vers l'incertitude : des intervalles dont la couverture est <b>mesurée</b>, pas supposée.",
+            f"""<div class="split">
+      <div>
+        {chart_coverage(calibration)}
+        <p class="cap">Écart entre la couverture mesurée et le niveau annoncé, en points de pourcentage.
+        Une barre nulle signifie un intervalle parfaitement calibré.</p>
+      </div>
+      <div class="side-notes">
+        <p><b>Niveau 95 %</b> écart de {gap95:+.1f} point : l'intervalle tient sa promesse.</p>
+        <p><b>Niveau 80 %</b> écart de {gap80:+.1f} point : il sur-couvre, car les erreurs de 2022
+        étaient plus dispersées que celles de 2023.</p>
+        <p><b>Choix assumé</b> on ne réétalonne pas pour faire joli : des intervalles trop prudents
+        sont acceptables, des intervalles qui mentent ne le sont pas.</p>
+        <p><b>Méthode</b> prédiction conforme, scores calculés hors-pli, normalisés par la taille du centre.</p>
+      </div>
+    </div>""",
+            "la couverture est une garantie en échantillon fini, et elle est vérifiée hors échantillon.",
+            """Le point technique à souligner : les scores de calibration proviennent des plis de validation
+            sur 2022, jamais de 2023. C'est ce qui distingue une vraie garantie d'une auto-évaluation.""",
+        ),
+        slide(
+            "Exploitation",
+            "Ce que ça donne concrètement",
+            "Les centres dont la valeur observée sort de l'intervalle à 95 % deviennent une liste "
+            "de travail, courte et priorisée.",
+            f"""{chart_anomalies(data["anomalies"])}
+    {legend_anomalies()}
+    <p class="body-text">{anomalies_count} centres sur 225 observations sortent de la bande, soit
+    {100 * anomalies_count / 225:.1f} % — cohérent avec les 5 % attendus théoriquement. Chaque écart
+    admet deux lectures : une erreur de saisie dans la publication, ou un choc local réel
+    (ouverture d'un centre, campagne de contrôle, effet réglementaire).</p>""",
+            "le système ne tranche pas : il pose la question au bon endroit.",
+            """Exemple à citer : Midar, motocyclettes, 192 observés contre 82 attendus (+134 %).
+            À l'inverse TATA, véhicules utilitaires, 18 contre 47 (−62 %). Les deux méritent un appel
+            au producteur.""",
+        ),
+        slide(
+            "Reproductibilité",
+            "La preuve, pas la promesse",
+            "N'importe qui doit pouvoir reconstruire le pipeline et retrouver les mêmes chiffres, "
+            "sur une autre machine, sans intervention manuelle.",
+            """<div class="split">
+      <pre><span class="c"># reconstruire depuis zéro</span>
+uv sync --all-groups   <span class="c">Python 3.11 épinglé</span>
+dvc pull               <span class="c">données versionnées</span>
+dvc repro              <span class="c">5 étapes, cache DVC</span>
 
-<span class="c"># gate unique</span>
-make ci</pre>
-    <ul class="facts">
-      <li><b>81</b><span>tests, dont l'égalité stricte entraînement / inférence</span></li>
-      <li><b>4 / 4</b><span>services sains · DAG <span class="ok">state=success</span></span></li>
-      <li><b>0</b><span>écart entre le rapport et le modèle : le support est généré depuis les artefacts</span></li>
-    </ul>
-  </div>
-</section>""",
-        # 11 — limites + conclusion
-        """
-<section class="slide">
-  <p class="eyebrow">Limites, énoncées</p>
-  <h2>Ce que le projet ne fait pas</h2>
-  <div class="cols3">
-    <div class="card"><b>225 observations</b><span>Conclusion robuste, intervalles approximatifs.</span></div>
-    <div class="card"><b>Une seule année de test</b><span>Pas de mesure de stabilité inter-annuelle.</span></div>
-    <div class="card"><b>Pas de montée en charge</b><span>Un conteneur API, pas de réplication.</span></div>
-  </div>
-  <p class="cap">Révision des données sources non corrigée : le parc 2021 vaut 4,91 M dans le fichier 2021 et 4,06 M dans celui de 2022. Documenté, pas lissé.</p>
-</section>""",
-        # 12 — fin
+<span class="c"># gate unique, tout ou rien</span>
+make ci                <span class="c">lint · types · 81 tests · build</span></pre>
+      <div class="side-notes">
+        <p><b>Le test qui compte</b> les variables d'inférence pour 2023 doivent être
+        <b>strictement égales</b> à celles de l'entraînement (tolérance 1e-9). Le
+        <i>training-serving skew</i> est verrouillé par un test, pas par une relecture.</p>
+        <p><b>Propriété séparée</b> DVC possède les données, Git possède les rapports : le
+        <i>diff</i> d'un JSON de résultats a une vraie valeur de lecture.</p>
+        <p><b>Vérifié</b> le DAG Airflow a été rejoué après migration PostgreSQL :
+        <span class="ok">state = success</span>.</p>
+      </div>
+    </div>""",
+            "« ça marche chez moi » n'est pas un argument : une seule commande le prouve.",
+            """Mentionner que le support de cette soutenance est lui-même généré depuis les artefacts :
+            les chiffres affichés ne peuvent pas diverger de ceux du modèle.""",
+        ),
+        slide(
+            "Limites",
+            "Ce que le projet ne fait pas",
+            "Énoncer les limites fait partie du livrable : elles délimitent la portée des conclusions.",
+            """<div class="cols3">
+      <div class="card"><b>225 observations</b><span>Conclusion robuste car répétée sur deux cibles,
+        mais intervalles approximatifs.</span></div>
+      <div class="card"><b>Une seule année de test</b><span>Impossible de mesurer la stabilité
+        inter-annuelle de la performance.</span></div>
+      <div class="card"><b>Pas de montée en charge</b><span>Un seul conteneur d'API, pas de
+        réplication ni de cluster.</span></div>
+    </div>
+    <p class="body-text">Deux précisions importantes. D'abord, la <b>géographie n'est pas administrative</b> :
+    Casa Nord, Casa Est, Casa Sud et Casa Bernoussi sont des centres d'immatriculation, pas des provinces.
+    Ensuite, la <b>révision des données sources n'est pas corrigée</b> : le parc 2021 diffère de 18 %
+    entre deux publications successives, et l'on préfère documenter cet écart plutôt que le lisser.</p>""",
+            "les limites sont explicites parce qu'elles conditionnent l'usage qu'on peut faire du système.",
+            """Si on demande « quelle serait la première amélioration ? » : disposer de plus d'années,
+            pas d'un modèle plus complexe. Le facteur limitant est la donnée.""",
+        ),
         """
 <section class="slide title end">
+  <aside class="notes">Conclure en une phrase : le projet démontre moins une performance qu'une
+  discipline. Puis ouvrir sur la suite : la publication 2024 apportera la première vraie
+  validation hors échantillon.</aside>
+  <p class="eyebrow">Conclusion</p>
   <h2 class="big">Moins un concours de performance<br>qu'un ensemble de <span class="hl">garde-fous</span>.</h2>
-  <p class="lead">Merci — questions bienvenues.</p>
+  <p class="lead">Le pipeline constate que la simplicité gagne, l'enregistre comme champion,
+    et déplace la valeur vers ce qu'un modèle apporte réellement : des intervalles à garantie
+    de couverture, et la détection de ce qui sort de la norme.</p>
+  <p class="lead">La prochaine publication de la NARSA fournira la première validation
+    véritablement hors échantillon.</p>
+  <p class="take"><b>À retenir</b> un bon système MLOps dit aussi « je ne sais pas mieux faire ».</p>
 </section>""",
     ]
 
@@ -652,7 +827,9 @@ document.getElementById('prev').onclick=()=>show(i-1);
 addEventListener('keydown',e=>{{
  if(['ArrowRight','ArrowDown','PageDown',' ','Enter'].includes(e.key)){{e.preventDefault();show(i+1);}}
  if(['ArrowLeft','ArrowUp','PageUp','Backspace'].includes(e.key)){{e.preventDefault();show(i-1);}}
- if(e.key==='Home')show(0); if(e.key==='End')show(slides.length-1);}});
+ if(e.key==='Home')show(0); if(e.key==='End')show(slides.length-1);
+ if(e.key==='n'||e.key==='N'){{document.body.classList.toggle('notes-on');}}
+ if(e.key==='?'){{alert('Fleches: naviguer | N: notes | Ctrl+Cmd+P: PDF');}}}});
 show(Number.isNaN(start) ? 0 : start - 1);
 </script>
 </body>
@@ -664,4 +841,6 @@ show(Number.isNaN(start) ? 0 : start - 1);
 
 if __name__ == "__main__":
     path = build()
-    print(f"genere : {path} ({path.stat().st_size} octets, 12 diapositives)")
+    print(
+        f"genere : {path} ({path.stat().st_size} octets, {path.read_text().count('<section')} diapositives)"
+    )

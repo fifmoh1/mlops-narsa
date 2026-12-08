@@ -215,3 +215,56 @@ svg .ax-val{fill:#94a3b8;font-size:9.5px;font-weight:600;font-family:var(--font)
 .pillar span{font-size:.7rem;color:var(--muted);line-height:1.4}
 .pillars-note{margin:.55rem 0 0;font-size:.7rem;color:var(--muted);line-height:1.45;font-style:italic}
 .arch2 code{font-size:.85em}
+
+/* ---------- corps de texte dense ---------- */
+.lead + *{margin-top:1.05rem}
+.body-text{font-size:.87rem;line-height:1.62;color:var(--ink2);margin:.95rem 0 0;max-width:96ch}
+.body-text b{color:#fff}
+
+.cols2{display:grid;grid-template-columns:1fr 1fr;gap:.85rem}
+@media(max-width:880px){.cols2{grid-template-columns:1fr}}
+.card b.sky{color:var(--sky)}
+.card b.teal{color:var(--teal)}
+.card b.amber{color:var(--amber)}
+.cols2 .card span,.cols3 .card span{font-size:.79rem;line-height:1.5;color:var(--ink2)}
+
+/* colonne de commentaire à droite des graphiques */
+.side-notes{display:grid;gap:.62rem}
+.side-notes p{margin:0;font-size:.79rem;line-height:1.55;color:var(--ink2)}
+.side-notes b{display:block;font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;
+  color:var(--sky);margin-bottom:.12rem}
+
+/* diapositive Dérive : schéma + texte */
+.drift-body{display:grid;grid-template-columns:1.15fr .85fr;gap:1.1rem;align-items:start;margin-top:.4rem}
+@media(max-width:980px){.drift-body{grid-template-columns:1fr}}
+.drift-left{display:grid;gap:.7rem}
+.drift-text{display:grid;gap:.6rem}
+.drift-text p{margin:0;font-size:.79rem;line-height:1.55;color:var(--ink2)}
+.drift-text b{display:block;font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;
+  color:var(--teal);margin-bottom:.12rem}
+
+/* phrase de conclusion de diapositive */
+.take{margin:1rem 0 0;padding:.55rem .85rem;border-left:3px solid var(--sky);
+  background:rgba(56,189,248,.07);border-radius:0 9px 9px 0;font-size:.83rem;color:var(--ink2)}
+.take b{color:var(--sky);text-transform:uppercase;font-size:.68rem;letter-spacing:.1em;margin-right:.45rem}
+
+/* ---------- notes de l'orateur ---------- */
+.notes{display:none;margin:0;font-size:.76rem;line-height:1.55;color:#fde68a;
+  background:rgba(251,191,36,.08);border:1px solid rgba(251,191,36,.28);
+  border-radius:10px;padding:.6rem .8rem;white-space:pre-line}
+body.notes-on .notes{display:block;margin-top:1rem}
+
+/* ---------- ajustements pour densité accrue ---------- */
+.slide{padding:clamp(1.1rem,2.6vw,2.2rem) clamp(1.4rem,3vw,2.6rem)}
+h2{margin:.12rem 0 .55rem}
+.lead{font-size:clamp(.84rem,1.5vw,1rem);max-width:78ch;margin:.2rem 0 0}
+.cap{margin:.55rem 0 0;font-size:.74rem}
+.facts b{font-size:clamp(1.05rem,2vw,1.4rem)}
+svg .ax{font-size:10px}
+.legend{font-size:.73rem;margin:.45rem 0 0}
+
+@media print{
+  .notes{display:block!important;margin-top:6mm;color:#78350f!important;
+    background:#fffbeb!important;border:1px solid #fcd34d!important}
+  .take{background:#f0f9ff!important;border-left:3px solid #0369a1!important}
+}
