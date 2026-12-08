@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Guide de lecture — projet MLOps NARSA</title>
+<style>
+  :root{
+    --bg:#f6f8fb; --card:#fff; --ink:#0f172a; --ink2:#334155; --muted:#64748b;
+    --line:#e2e8f0; --accent:#0369a1; --accent2:#0ea5e9; --teal:#0f766e;
+    --amber:#b45309; --rose:#be123c; --violet:#6d28d9;
+    --font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);line-height:1.6;
+       font-size:16px;-webkit-font-smoothing:antialiased}
+  .wrap{width:min(1080px,100% - 2rem);margin-inline:auto}
+
+  header{background:linear-gradient(155deg,#0b1220,#1e293b);color:#fff;padding:2.2rem 0 2rem}
+  header h1{margin:0;font-size:clamp(1.4rem,3.4vw,2.1rem);letter-spacing:-.02em;line-height:1.15}
+  header p{margin:.6rem 0 0;color:#94a3b8;max-width:62ch;font-size:.94rem}
+  .chips{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:1.1rem}
+  .chip{font-size:.72rem;padding:.24rem .6rem;border-radius:999px;border:1px solid rgba(148,163,184,.3);
+        color:#cbd5e1;background:rgba(148,163,184,.12)}
+
+  nav.toc{background:#fff;border:1px solid var(--line);border-radius:14px;padding:.9rem 1.1rem;
+          margin:-1.4rem auto 1.8rem;position:relative;box-shadow:0 6px 18px -12px rgba(15,23,42,.4)}
+  nav.toc ol{margin:0;padding-left:1.2rem;columns:2;column-gap:2rem;font-size:.86rem}
+  @media(max-width:700px){nav.toc ol{columns:1}}
+  nav.toc a{color:var(--accent);text-decoration:none}
+  nav.toc a:hover{text-decoration:underline}
+
+  section{margin:0 0 2.2rem}
+  h2{font-size:1.22rem;letter-spacing:-.015em;margin:0 0 .3rem;scroll-margin-top:1rem}
+  h2 .num{color:var(--accent2);font-variant-numeric:tabular-nums}
+  .sub{color:var(--muted);font-size:.88rem;margin:0 0 1rem}
+  h3{font-size:.98rem;margin:1.3rem 0 .5rem}
+  p{color:var(--ink2);margin:.5rem 0}
+
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:1.05rem 1.15rem}
+  .grid{display:grid;gap:.9rem}
+  .g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+  @media(max-width:820px){.g2,.g3{grid-template-columns:1fr}}
+
+  table{width:100%;border-collapse:collapse;font-size:.85rem;background:#fff;
+        border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  th,td{text-align:left;padding:.55rem .7rem;border-bottom:1px solid #eef2f7;vertical-align:top}
+  th{background:#f8fafc;color:var(--muted);font-size:.7rem;text-transform:uppercase;letter-spacing:.06em}
+  tr:last-child td{border-bottom:none}
+  code{font-family:var(--mono);font-size:.82em;background:#eef4fb;color:#0c4a6e;
+       padding:.1rem .32rem;border-radius:5px;word-break:break-word}
+  a{color:var(--accent)}
+
+  .flow{display:flex;flex-wrap:wrap;align-items:center;gap:.35rem;margin:1rem 0}
+  .step{background:#eef6fd;border:1px solid #bae0f8;color:#075985;border-radius:9px;
+        padding:.36rem .62rem;font-size:.8rem;font-weight:600}
+  .step small{display:block;font-weight:400;color:#64748b;font-size:.68rem;margin-top:.1rem}
+  .arrow{color:#94a3b8;font-size:.9rem}
+
+  .timeline{display:grid;gap:0;border-left:2px solid var(--line);margin-left:.5rem;padding-left:1.2rem}
+  .tl{position:relative;padding:.55rem 0}
+  .tl::before{content:"";position:absolute;left:-1.55rem;top:1.05rem;width:9px;height:9px;
+              border-radius:50%;background:var(--accent2);box-shadow:0 0 0 3px #e0f2fe}
+  .tl b{display:block;font-size:.88rem}
+  .tl span{font-size:.82rem;color:var(--muted)}
+  .tl.pivot::before{background:var(--amber);box-shadow:0 0 0 3px #fef3c7}
+  .tl.bad::before{background:var(--rose);box-shadow:0 0 0 3px #ffe4e6}
+
+  .tag{display:inline-block;font-size:.7rem;font-weight:600;padding:.12rem .5rem;border-radius:999px;white-space:nowrap}
+  .t-ok{background:#d1fae5;color:#065f46}
+  .t-why{background:#ede9fe;color:#5b21b6}
+  .t-warn{background:#fef3c7;color:#92400e}
+  .t-no{background:#ffe4e6;color:#9f1239}
+
+  .qa{display:grid;gap:.7rem}
+  .qa details{background:#fff;border:1px solid var(--line);border-radius:12px;padding:.7rem .9rem}
+  .qa summary{cursor:pointer;font-weight:600;font-size:.9rem;color:var(--ink)}
+  .qa details[open] summary{margin-bottom:.45rem}
+  .qa p{margin:.3rem 0;font-size:.86rem}
+
+  .callout{border-left:3px solid var(--accent2);background:#f0f9ff;padding:.7rem .95rem;border-radius:0 10px 10px 0;font-size:.87rem}
+  .callout.warn{border-color:var(--amber);background:#fffbeb}
+  .callout.bad{border-color:var(--rose);background:#fff1f2}
+
+  .path{display:grid;gap:.55rem}
+  .path div{display:grid;grid-template-columns:auto 1fr;gap:.7rem;align-items:start;
+            background:#fff;border:1px solid var(--line);border-radius:10px;padding:.6rem .8rem;font-size:.86rem}
+  .path b{color:var(--accent);font-variant-numeric:tabular-nums;white-space:nowrap}
+
+  footer{border-top:1px solid var(--line);padding:1.4rem 0 2.5rem;color:var(--muted);font-size:.8rem}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <h1>Guide de lecture du projet MLOps NARSA</h1>
+    <p>Ce document n'explique pas <em>le sujet</em> : il explique <strong>ce qui a été construit, dans quel ordre, et où en trouver la preuve</strong>.
+       À lire une fois de bout en bout, puis à utiliser comme carte.</p>
+    <div class="chips">
+      <span class="chip">14 commits</span>
+      <span class="chip">13 modules · 3 025 lignes</span>
+      <span class="chip">8 décisions (ADR)</span>
+      <span class="chip">81 tests</span>
+      <span class="chip">tag v1.0.0</span>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+<nav class="toc">
+  <ol>
+    <li><a href="#carte">La carte du dépôt</a></li>
+    <li><a href="#pipeline">Le trajet d'une donnée</a></li>
+    <li><a href="#chrono">L'ordre de construction, et pourquoi</a></li>
+    <li><a href="#livrables">Chaque livrable, et sa preuve</a></li>
+    <li><a href="#concepts">Les 8 notions à savoir défendre</a></li>
+    <li><a href="#pieges">Les pièges du projet</a></li>
+    <li><a href="#parcours">Parcours de lecture (20 min / 2 h)</a></li>
+  </ol>
+</nav>
+
+<!-- 1 -->
+<section id="carte">
+  <h2><span class="num">1.</span> La carte du dépôt</h2>
+  <p class="sub">Un fichier = une responsabilité. Si tu ne retiens qu'une chose, retiens ce tableau.</p>
+
+  <table>
+    <thead><tr><th style="width:26%">Chemin</th><th style="width:12%">Rôle</th><th>Ce qu'il fait vraiment</th></tr></thead>
+    <tbody>
+      <tr><td><code>src/narsa/config.py</code></td><td><span class="tag t-ok">socle</span></td><td>Chemins, URL CKAN, noms de datasets, constantes ML, URI MLflow. <em>Le seul endroit à modifier pour ajouter une année.</em></td></tr>
+      <tr><td><code>ingest.py</code></td><td><span class="tag t-ok">données</span></td><td>Interroge l'API CKAN, télécharge les XLSX, convertit chaque feuille en parquet brut (« bronze », tout en texte).</td></tr>
+      <tr><td><code>clean.py</code></td><td><span class="tag t-ok">données</span></td><td>Le plus délicat du projet : en-têtes bilingues, héritage des régions, détection des colonnes-années. Produit le panel.</td></tr>
+      <tr><td><code>validate.py</code></td><td><span class="tag t-why">garde-fou</span></td><td>3 schémas Pandera + contrôles métier (total déclaré, additivité du parc, ruptures de série).</td></tr>
+      <tr><td><code>features.py</code></td><td><span class="tag t-why">ML</span></td><td>Variables <strong>sans fuite temporelle</strong> : retards, croissance, part de catégorie, parc, permis.</td></tr>
+      <tr><td><code>evaluate.py</code></td><td><span class="tag t-why">ML</span></td><td>MAE / RMSE / MAPE / WMAPE, 4 baselines, comparaison centre par centre.</td></tr>
+      <tr><td><code>train.py</code></td><td><span class="tag t-why">ML</span></td><td>Le cœur : cible ratio, rétrécissement λ, GroupKFold, MLflow, registre, calibration conforme. (579 lignes)</td></tr>
+      <tr><td><code>train_licenses.py</code></td><td><span class="tag t-why">ML</span></td><td>2ᵉ cible (permis, 2020-2023) : sert à vérifier que la conclusion tient sur un autre jeu.</td></tr>
+      <tr><td><code>calibration.py</code></td><td><span class="tag t-why">ML</span></td><td>Intervalles par <strong>prédiction conforme</strong> + détection d'anomalies.</td></tr>
+      <tr><td><code>inference.py</code></td><td><span class="tag t-ok">service</span></td><td>Reconstruit les variables pour une année <em>non observée</em> (2024+). Le test anti-<em>skew</em> compare ce chemin à celui d'entraînement.</td></tr>
+      <tr><td><code>serve.py</code></td><td><span class="tag t-ok">service</span></td><td>API FastAPI + sert l'interface. Charge le champion du registre, avec repli explicite.</td></tr>
+      <tr><td><code>templates/</code> + <code>static/</code></td><td><span class="tag t-ok">UI</span></td><td>Interface mobile-first : HTML, CSS, JS natif. Aucune dépendance front.</td></tr>
+      <tr><td><code>eda.py</code></td><td><span class="tag t-ok">analyse</span></td><td>Figures + note d'analyse générée (choix assumé : un script, pas un notebook).</td></tr>
+      <tr><td colspan="3" style="background:#fbfdff"></td></tr>
+      <tr><td><code>dvc.yaml</code> / <code>dvc.lock</code></td><td><span class="tag t-ok">repro</span></td><td>Les 5 étapes du pipeline. <code>dvc repro</code> ne rejoue que ce qui a changé.</td></tr>
+      <tr><td><code>dags/narsa_pipeline.py</code></td><td><span class="tag t-ok">orchestration</span></td><td>DAG Airflow mensuel : 5 tâches qui appellent les mêmes modules.</td></tr>
+      <tr><td><code>params.yaml</code></td><td><span class="tag t-why">ML</span></td><td>Hyperparamètres (α, λ, grille LightGBM). Versionné : change ici, <code>dvc repro</code> rejoue l'entraînement.</td></tr>
+      <tr><td><code>docker-compose.yml</code></td><td><span class="tag t-ok">déploiement</span></td><td>4 services : postgres, mlflow, airflow, api.</td></tr>
+      <tr><td><code>deploy/</code></td><td><span class="tag t-ok">déploiement</span></td><td>Dockerfiles API / Airflow / entraînement.</td></tr>
+      <tr><td><code>reports/</code></td><td><span class="tag t-warn">preuves</span></td><td>Sorties mesurées : <code>training_report.json</code>, <code>calibration.json</code>, <code>anomalies_2023.csv</code>. <strong>Versionnées par Git</strong> (voir §4).</td></tr>
+      <tr><td><code>docs/decisions/</code></td><td><span class="tag t-warn">preuves</span></td><td>8 ADR : chaque choix structurant, avec l'alternative écartée et la conséquence.</td></tr>
+      <tr><td><code>tests/</code></td><td><span class="tag t-warn">preuves</span></td><td>81 tests, dont celui qui verrouille l'égalité entraînement/inférence.</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout" style="margin-top:1rem">
+    <strong>Règle de propriété à retenir :</strong> <code>data/</code> appartient à <strong>DVC</strong> (volumineux, binaire),
+    <code>reports/</code> et le code appartiennent à <strong>Git</strong> (petit, lisible, le <em>diff</em> a de la valeur).
+    Cette séparation est expliquée en tête de <code>dvc.yaml</code>.
+  </div>
+</section>
+
+<!-- 2 -->
+<section id="pipeline">
+  <h2><span class="num">2.</span> Le trajet d'une donnée</h2>
+  <p class="sub">Deux orchestrateurs, deux rôles distincts — c'est une question fréquente.</p>
+
+  <div class="flow">
+    <span class="step">data.gov.ma<small>API CKAN</small></span><span class="arrow">→</span>
+    <span class="step">ingest<small>XLSX → parquet brut</small></span><span class="arrow">→</span>
+    <span class="step">clean<small>panel 675 lignes</small></span><span class="arrow">→</span>
+    <span class="step">validate<small>Pandera + métier</small></span><span class="arrow">→</span>
+    <span class="step">features<small>450 obs. sans fuite</small></span><span class="arrow">→</span>
+    <span class="step">train<small>baselines + modèles</small></span><span class="arrow">→</span>
+    <span class="step">MLflow<small>alias champion</small></span><span class="arrow">→</span>
+    <span class="step">API + UI<small>localhost:8000</small></span>
+  </div>
+
+  <div class="grid g2" style="margin-top:1rem">
+    <div class="card">
+      <h3>Airflow — « quand » et « dans quel ordre »</h3>
+      <p>Planifie, relance en cas d'échec, garde l'historique des exécutions. Le DAG est mensuel :
+        il détecte une nouvelle publication sans intervention.</p>
+    </div>
+    <div class="card">
+      <h3>DVC — « est-ce reproductible ? »</h3>
+      <p>Versionne les données, met les étapes en cache, et sait si le pipeline est à jour.
+        <code>make ci</code> échoue si <code>dvc status</code> n'est pas propre.</p>
+    </div>
+  </div>
+
+  <div class="callout warn" style="margin-top:1rem">
+    <strong>Ne pas confondre :</strong> lancer les tâches à la main ne les rend pas reproductibles.
+    Airflow <em>déclenche</em>, DVC <em>garantit</em>. Les deux appellent exactement les mêmes modules Python
+    (<code>python -m narsa.X</code>) — c'est volontaire : une seule implémentation, deux modes d'exécution.
+  </div>
+</section>
+
+<!-- 3 -->
+<section id="chrono">
+  <h2><span class="num">3.</span> L'ordre de construction, et pourquoi</h2>
+  <p class="sub">Chaque jour existe parce que le précédent a révélé un besoin. Les points orange sont des pivots.</p>
+
+  <div class="timeline">
+    <div class="tl"><b>J1 — Socle</b><span>Git, uv + Python 3.11, DVC + remote local, Compose, pre-commit. Rien de métier : on installe le filet de sécurité avant de marcher.</span></div>
+    <div class="tl"><b>J2 — Ingestion</b><span>API CKAN → 12 feuilles en parquet. Première dérive rencontrée : la feuille <code>5</code> change de nom.</span></div>
+    <div class="tl"><b>J3 — Nettoyage + validation</b><span>Le gros morceau. C'est ici qu'on découvre que les régions sont intercalées et que les colonnes-années se décalent. D'où Pandera <em>après</em> nettoyage : on fige un contrat.</span></div>
+    <div class="tl"><b>J4 — Variables</b><span>Panel exploitable = 450 observations. La contrainte de volume devient évidente : une seule année peut servir d'apprentissage.</span></div>
+    <div class="tl bad"><b>J5 — Premier verdict : la persistance gagne</b><span>Ridge et LightGBM perdent contre « reconduire l'année précédente ». Ce n'est pas un bug : c'est le résultat qui va structurer la suite.</span></div>
+    <div class="tl"><b>J6 — Orchestration</b><span><code>dvc.yaml</code> + DAG. On rend reproductible ce qui existe, avant d'ajouter du périmètre.</span></div>
+    <div class="tl pivot"><b>J7 — Pivot</b><span>Kubernetes retiré (risque de délai), interface responsive ajoutée à ta demande. Deux ADR.</span></div>
+    <div class="tl"><b>J8-J11 — Réponse au verdict</b><span>2ᵉ cible (permis) pour tester si le verdict tient → il tient. Alors on déplace la valeur : intervalles + anomalies. Puis API et interface.</span></div>
+    <div class="tl pivot"><b>J12-J14 — Durcissement</b><span>Pile Docker réellement fonctionnelle (libgomp, protobuf, virtualenv), PostgreSQL + LocalExecutor, puis <strong>correction méthodologique</strong> : intervalles conformes hors-pli.</span></div>
+  </div>
+
+  <div class="callout bad" style="margin-top:1rem">
+    <strong>La correction la plus importante du projet (J14).</strong> Les intervalles étaient calibrés
+    <em>et</em> évalués sur la même année : la couverture annoncée était optimiste par construction.
+    Corrigé en prédiction conforme hors-pli (ADR 0008). Si on te demande « qu'est-ce que tu as corrigé toi-même ? »,
+    c'est <strong>cette</strong> réponse.
+  </div>
+</section>
+
+<!-- 4 -->
+<section id="livrables">
+  <h2><span class="num">4.</span> Chaque livrable, et sa preuve</h2>
+  <p class="sub">Repris des critères de réussite du plan. Colonne de droite : où regarder pour vérifier, pas pour nous croire.</p>
+
+  <table>
+    <thead><tr><th style="width:34%">Critère</th><th style="width:10%">État</th><th>Preuve</th></tr></thead>
+    <tbody>
+      <tr><td>Évaluation temporelle sans fuite (test 2023)</td><td><span class="tag t-ok">oui</span></td><td><code>train.py</code> → <code>split_by_year</code> ; chiffres dans <code>reports/training_report.json</code></td></tr>
+      <tr><td>Au moins 2 familles de modèles comparées</td><td><span class="tag t-ok">oui</span></td><td>Ridge + LightGBM + persistance, journalisés dans MLflow (un run par modèle)</td></tr>
+      <tr><td>Meilleur modèle promu dans le registre</td><td><span class="tag t-ok">oui</span></td><td>Alias <code>champion</code> ; l'API affiche la version réellement chargée</td></tr>
+      <tr><td>Analyse d'erreur par région et catégorie</td><td><span class="tag t-ok">oui</span></td><td>Artefacts MLflow de chaque run (<code>error_by_region.csv</code>, <code>error_by_category.csv</code>, <code>predictions.csv</code>) — visibles dans l'UI MLflow, pas dans le dépôt</td></tr>
+      <tr><td>Pipeline reproductible en une commande</td><td><span class="tag t-ok">oui</span></td><td><code>dvc repro</code> + <code>dvc.lock</code> versionné</td></tr>
+      <tr><td>Données versionnées</td><td><span class="tag t-ok">oui</span></td><td>DVC + remote local <code>../dvc-storage</code></td></tr>
+      <tr><td>Expériences suivies</td><td><span class="tag t-ok">oui</span></td><td>MLflow, backend PostgreSQL côté pile / SQLite en local</td></tr>
+      <tr><td>Exécution planifiée</td><td><span class="tag t-ok">oui</span></td><td>DAG <code>narsa_pipeline</code>, <code>state=success</code> rejoué en conteneur</td></tr>
+      <tr><td>Validation des données qui attrape vraiment les quirks NARSA</td><td><span class="tag t-ok">oui</span></td><td><code>validate.py</code> + <code>tests/test_ingest.py</code> (alias de feuille) et <code>test_clean.py</code></td></tr>
+      <tr><td>Entraînement et service conteneurisés</td><td><span class="tag t-ok">oui</span></td><td><code>deploy/Dockerfile.*</code> ; <code>make ci</code> construit l'image</td></tr>
+      <tr><td>API joignable</td><td><span class="tag t-ok">oui</span></td><td><code>/health</code> → <code>model_source: registry</code></td></tr>
+      <tr><td>Monitoring / dérive</td><td><span class="tag t-warn">partiel</span></td><td>Couverture conforme mesurée + anomalies. <strong>Pas Evidently</strong> : remplacé par un calcul maison, assumé</td></tr>
+      <tr><td>Kubernetes</td><td><span class="tag t-no">retiré</span></td><td>ADR 0004 : risque de délai. Compose à la place</td></tr>
+      <tr><td>README + architecture + ADR + rapport</td><td><span class="tag t-ok">oui</span></td><td><code>README.md</code>, <code>docs/rapport.md</code>, <code>docs/decisions/</code>, ce guide, <code>docs/soutenance.html</code></td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout" style="margin-top:1rem">
+    <strong>Deux écarts à assumer à l'oral, sans les défendre trop fort.</strong>
+    <span class="tag t-warn">monitoring</span> Evidently a été remplacé par un calcul de couverture + détection d'anomalies :
+    moins outillé, mais plus honnête (la couverture est <em>mesurée</em>). <span class="tag t-no">Kubernetes</span> a été retiré
+    sciemment, et le temps libéré est visible : interface, calibration, tests.
+  </div>
+</section>
+
+<!-- 5 -->
+<section id="concepts">
+  <h2><span class="num">5.</span> Les 8 notions à savoir défendre</h2>
+  <p class="sub">Ouvre chaque question, essaie de répondre, puis compare. Ce sont les questions probables.</p>
+
+  <div class="qa">
+    <details><summary>1. Pourquoi un split temporel et pas une validation croisée classique ?</summary>
+      <p>Parce que les lignes ne sont pas interchangeables dans le temps : mélanger les années revient à entraîner sur 2023 pour prédire 2022. On découpe en blocs : apprentissage ≤ 2022, test 2023.</p>
+      <p><strong>Subtilité :</strong> pour régler α et λ, on utilise quand même une validation croisée — mais <code>GroupKFold</code> <em>par région</em> et <em>à l'intérieur</em> de l'année d'apprentissage. Une région n'est jamais des deux côtés, et 2023 reste intouché.</p>
+    </details>
+
+    <details><summary>2. Pourquoi prédire un ratio plutôt qu'un niveau ?</summary>
+      <p>Avec 225 observations, prédire le niveau produit un modèle moins bon qu'une simple reconduction. En prédisant <code>ratio = y(t)/y(t-1)</code>, un ratio de 1 redonne exactement la persistance : le modèle part <em>de</em> la baseline et n'apprend qu'un écart. Il ne peut donc pas s'effondrer.</p>
+      <p>Le paramètre λ dose la confiance : <code>ratio = 1 + λ(modèle − 1)</code>. λ=0 → persistance pure, λ=1 → confiance totale. λ est choisi par validation croisée.</p>
+    </details>
+
+    <details><summary>3. Pourquoi GroupKFold par région ?</summary>
+      <p>Les centres d'une même région se ressemblent (marché local commun). Si on les sépare aléatoirement, le modèle valide sur des centres presque identiques à ceux vus → score optimiste. En groupant par région, la validation mesure la capacité à généraliser à une zone <em>non vue</em>.</p>
+    </details>
+
+    <details><summary>4. WMAPE, pourquoi pas MAPE ?</summary>
+      <p>Le MAPE divise par la valeur observée : sur un centre à 2 immatriculations, une erreur de 1 vaut 50 %, ce qui domine artificiellement la moyenne. Le <strong>WMAPE</strong> pondère par le volume réel : il répond à « quelle part du total ai-je ratée ? ». C'est la métrique qui parle au métier.</p>
+      <p>On reporte quand même MAPE, MAE et RMSE : une seule métrique ne raconte jamais tout.</p>
+    </details>
+
+    <details><summary>5. Pourquoi la persistance gagne-t-elle, et pourquoi l'enregistrer comme champion ?</summary>
+      <p>Trois raisons : les séries annuelles sont lisses ; le signal exploitable est un drift global (erreur relative médiane −10,8 %) que le modèle ne capte pas mieux ; et le WMAPE est dominé par les gros centres, où LightGBM régresse.</p>
+      <p>On l'enregistre parce qu'un registre doit refléter <strong>le meilleur modèle mesuré</strong>, pas le plus flatteur. La persistance est un candidat à part entière (<code>DummyRegressor(constant=1)</code>), pas un aveu d'échec.</p>
+    </details>
+
+    <details><summary>6. Qu'est-ce que la prédiction conforme, et pourquoi hors-pli ?</summary>
+      <p>Une méthode qui construit des intervalles avec une <strong>garantie de couverture en échantillon fini</strong>, sous la seule hypothèse d'échangeabilité. On calcule des scores <code>|erreur| / échelle</code> sur des données de calibration, puis on prend le quantile d'ordre <code>ceil((n+1)p)/n</code>.</p>
+      <p><strong>Hors-pli</strong> est capital : les scores viennent de prédictions faites sur des observations non vues à l'entraînement (via les plis GroupKFold), et <em>jamais</em> de l'année de test. Sinon on calibre et on juge sur les mêmes données → couverture optimiste. C'est exactement le défaut corrigé au J14.</p>
+    </details>
+
+    <details><summary>7. Qu'est-ce que le « training-serving skew », et comment est-il évité ?</summary>
+      <p>C'est l'écart entre les variables calculées pendant l'entraînement et celles calculées au moment de servir. Cause classique : deux implémentations qui divergent.</p>
+      <p>Ici, <code>inference.py</code> reconstruit les variables pour une année non observée, et <code>tests/test_inference.py</code> vérifie que pour 2023 les deux chemins donnent des valeurs <strong>strictement égales</strong> (<code>rtol=1e-9</code>). Le bug est verrouillé par un test, pas par une relecture.</p>
+    </details>
+
+    <details><summary>8. Git et DVC : qui possède quoi, et pourquoi ?</summary>
+      <p>DVC possède <code>data/</code> : volumineux, binaire, non différentiable. Git possède le code et <code>reports/</code> : petits, lisibles — voir évoluer le JSON d'entraînement dans un <code>git diff</code> a une vraie valeur.</p>
+      <p>Les mélanger rend <code>dvc status</code> perpétuellement sale et casse la gate CI. C'est écrit en tête de <code>dvc.yaml</code>.</p>
+    </details>
+  </div>
+</section>
+
+<!-- 6 -->
+<section id="pieges">
+  <h2><span class="num">6.</span> Les pièges du projet</h2>
+  <p class="sub">Les endroits où l'on se fait piéger, avec la sortie de secours.</p>
+
+  <table>
+    <thead><tr><th style="width:38%">Piège</th><th>Réflexe</th></tr></thead>
+    <tbody>
+      <tr><td><code>dvc pull</code> échoue sur une autre machine</td><td>Le remote est relatif (<code>../dvc-storage</code>). Repointer : <code>dvc remote modify local url /chemin/absolu</code></td></tr>
+      <tr><td>L'API renvoie <code>model_loaded: false</code></td><td>Le registre visé n'a pas le modèle. Normal en local (SQLite) vs pile Docker (Postgres) : ce sont <em>deux</em> registres. Repli sur persistance = comportement voulu, pas une panne</td></tr>
+      <tr><td>Airflow redémarre en boucle</td><td>Historiquement : <code>LocalExecutor</code> + SQLite interdit. Désormais Postgres. Vérifier <code>docker compose logs airflow</code></td></tr>
+      <tr><td>Le conteneur sert du vieux code</td><td>Il faut <em>rebuild</em> : <code>docker compose build api</code>. <code>up -d</code> seul réutilise l'image existante</td></tr>
+      <tr><td>Ajouter l'année 2024</td><td>Une ligne dans <code>config.py</code> (<code>NARSA_DATASETS</code>), puis <code>dvc repro</code>. Le reste suit</td></tr>
+      <tr><td>Modifier un hyperparamètre</td><td><code>params.yaml</code>, puis <code>dvc repro</code> : la signature de l'étape change et l'entraînement rejoue</td></tr>
+      <tr><td>« Ça marche chez moi »</td><td><code>make ci</code> : lint, mypy, 81 tests, fraîcheur DVC, build Docker. Une seule commande, tout ou rien</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- 7 -->
+<section id="parcours">
+  <h2><span class="num">7.</span> Parcours de lecture</h2>
+  <p class="sub">Selon le temps disponible. Tous les chemins finissent par le même fichier : <code>docs/rapport.md</code>.</p>
+
+  <h3>Si tu as 20 minutes</h3>
+  <div class="path">
+    <div><b>1</b><span><code>docs/rapport.md</code> §4 « Résultats » — les deux tableaux et l'interprétation. C'est le cœur.</span></div>
+    <div><b>2</b><span><code>docs/decisions/0008-conformal-prediction.md</code> — la correction méthodologique, expliquée en 2 pages.</span></div>
+    <div><b>3</b><span><code>docs/soutenance.html</code> — les diapos 7, 8, 9 : verdict, justification, valeur.</span></div>
+  </div>
+
+  <h3>Si tu as 2 heures</h3>
+  <div class="path">
+    <div><b>1</b><span><code>README.md</code> puis <code>PLAN_NARSA_MLOps.md</code> §suivi — comprendre l'intention.</span></div>
+    <div><b>2</b><span><code>clean.py</code> — le plus formateur : c'est là que les données réelles se défendent.</span></div>
+    <div><b>3</b><span><code>dvc.yaml</code> — 5 étapes, commentées. Puis <code>dvc status</code> et <code>dvc repro</code> pour voir le cache agir.</span></div>
+    <div><b>4</b><span><code>train.py</code> — lire dans l'ordre : <code>add_ratio_target</code>, <code>shrink</code>, <code>select_alpha_and_lambda</code>, <code>out_of_fold_scores</code>, <code>run</code>.</span></div>
+    <div><b>5</b><span><code>calibration.py</code> — les 4 fonctions conformes (≈ 40 lignes utiles).</span></div>
+    <div><b>6</b><span>Les 8 ADR — une page chacun, c'est la mémoire du projet.</span></div>
+    <div><b>7</b><span><code>make ci</code> puis <code>make up</code> — voir le système tourner, puis le casser volontairement.</span></div>
+  </div>
+
+  <h3>Exercices pour vraiment assimiler (dans l'ordre)</h3>
+  <div class="path">
+    <div><b>a</b><span>Change <code>alpha</code> et <code>lambda</code> dans <code>params.yaml</code>, lance <code>dvc repro</code>, compare le WMAPE. Tu verras le pipeline réagir et le cache invalider juste ce qu'il faut.</span></div>
+    <div><b>b</b><span>Provoque une erreur de validation : retire une catégorie du schéma Pandera. Le pipeline doit s'arrêter net — c'est le garde-fou.</span></div>
+    <div><b>c</b><span>Arrête le conteneur <code>mlflow</code> et recharge l'interface : elle doit basculer sur la persistance et l'afficher. C'est le repli.</span></div>
+  </div>
+
+  <div class="callout" style="margin-top:1rem">
+    <strong>Le meilleur test de compréhension :</strong> explique à voix haute, en 90 secondes et sans notes,
+    pourquoi un modèle qui perd est quand même le bon livrable. Si tu y arrives, tu maîtrises le projet.
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    Guide de lecture — projet MLOps NARSA · généré à partir de l'état réel du dépôt (<code>v1.0.0</code>, 14 commits, 81 tests).
+    Documents liés : <code>docs/rapport.md</code> · <code>docs/soutenance.html</code> · <code>docs/decisions/</code>
+  </div>
+</footer>
+</div>
+</body>
+</html>
