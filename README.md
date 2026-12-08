@@ -183,6 +183,15 @@ registre MLflow (et signale explicitement tout repli sur la persistance).
 
 ---
 
-## 10. Licence
+## 10. Crédits et licences des médias
+
+| Élément du support | Source | Licence |
+|---|---|---|
+| Photo de Casablanca (diapositive de titre) | MustaSensei, Wikimedia Commons | CC BY-SA 4.0 |
+| Plaque d'immatriculation, silhouettes de véhicules, graphiques | dessinés pour ce projet (SVG) | domaine public / projet |
+
+La photo est embarquée en base64 : le support reste un fichier unique, sans requête réseau.
+
+## 11. Licence
 
 Code sous licence MIT. Les données restent sous leur licence d'origine (ODbL).
