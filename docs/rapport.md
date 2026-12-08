@@ -203,9 +203,9 @@ data.gov.ma (API CKAN)
 | **Git** | versionnement du code | dépôt local (GitHub indisponible — ADR 0003) |
 | **DVC** | données + pipeline | `dvc repro` reconstruit le pipeline ; cache évite de retélécharger |
 | **MLflow** | tracking + registre | comparaison des campagnes, promotion par alias |
-| **Airflow** | orchestration | planification mensuelle, reprise sur échec, traçabilité |
+| **Airflow** | orchestration | planification mensuelle, reprise sur échec, traçabilité (`LocalExecutor` sur PostgreSQL — ADR 0007) |
 | **Pandera** | validation | détecte la dérive de schéma avant qu'elle ne pollue l'entraînement |
-| **Docker Compose** | déploiement | un artefact, trois services, pas de cluster à maintenir |
+| **Docker Compose** | déploiement | un artefact, quatre services, pas de cluster à maintenir |
 | **FastAPI** | service | API + interface dans le même conteneur |
 | **Interface SPA** | restitution | mobile-first, sans framework front (ADR 0005) |
 

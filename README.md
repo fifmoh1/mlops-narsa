@@ -66,7 +66,7 @@ data.gov.ma (API CKAN / XLSX)
 | Git | versionnement du code (dépôt **local**, sans remote) |
 | DVC | versionnement des données et pipeline reproductible |
 | MLflow | suivi des expériences + registre de modèles |
-| Airflow | orchestration planifiée |
+| Airflow | orchestration planifiée (`LocalExecutor` sur PostgreSQL) |
 | Pandera | validation des schémas de données |
 | Docker Compose | conteneurisation et déploiement du service |
 | FastAPI | exposition du modèle |

@@ -95,7 +95,7 @@
   "learned_model_beats_persistence": false,
   "gain_vs_persistence_pct": 0.0,
   "registered": true,
-  "registered_version": "3",
+  "registered_version": "5",
   "calibration": {
     "median_relative_error_pct": -10.76,
     "empirical_coverage": {

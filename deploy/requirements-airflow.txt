@@ -11,6 +11,8 @@ pandera[pandas]>=0.20
 pyyaml>=6.0
 requests>=2.32
 matplotlib>=3.9
+# Pilote PostgreSQL : requis pour la base de metadonnees Airflow (LocalExecutor)
+psycopg2-binary>=2.9
 
 # --- Contraintes de compatibilite avec l'image Airflow -----------------------
 # Les providers Google/Snowflake (non utilises par notre DAG) imposent des bornes

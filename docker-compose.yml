@@ -25,7 +25,26 @@ services:
     restart: unless-stopped
 
   # ------------------------------------------------------------------
-  # Airflow : orchestration du pipeline (LocalExecutor, mode standalone)
+  # PostgreSQL : metadonnees Airflow (permet le LocalExecutor)
+  # ------------------------------------------------------------------
+  postgres:
+    image: postgres:16-alpine
+    container_name: narsa-postgres
+    environment:
+      POSTGRES_USER: airflow
+      POSTGRES_PASSWORD: airflow
+      POSTGRES_DB: airflow
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U airflow -d airflow"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+    restart: unless-stopped
+
+  # ------------------------------------------------------------------
+  # Airflow : orchestration du pipeline (LocalExecutor sur PostgreSQL)
   # ------------------------------------------------------------------
   airflow:
     build:
@@ -36,11 +55,11 @@ services:
     environment:
       AIRFLOW__CORE__LOAD_EXAMPLES: "False"
       AIRFLOW__CORE__DAGS_FOLDER: /opt/project/dags
-      # Airflow 2.10 refuse LocalExecutor avec SQLite. Le mode `standalone` de cette
-      # pile de developpement utilise donc SequentialExecutor : suffisant pour une
-      # chaine lineaire de 5 taches, et sans dependance a PostgreSQL.
-      # En production : PostgreSQL + LocalExecutor (ou CeleryExecutor).
-      AIRFLOW__CORE__EXECUTOR: SequentialExecutor
+      # LocalExecutor exige une base autre que SQLite : les metadonnees Airflow
+      # vivent dans PostgreSQL. Plusieurs taches peuvent alors s'executer en parallele.
+      AIRFLOW__CORE__EXECUTOR: LocalExecutor
+      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:airflow@postgres:5432/airflow
+      AIRFLOW__DATABASE__LOAD_DEFAULT_CONNECTIONS: "False"
       AIRFLOW__WEBSERVER__EXPOSE_CONFIG: "True"
       AIRFLOW__CORE__DEFAULT_TIMEZONE: Africa/Casablanca
       PYTHONPATH: /opt/project/src
@@ -58,6 +77,8 @@ services:
       - airflow-home:/opt/airflow
     depends_on:
       mlflow:
+        condition: service_healthy
+      postgres:
         condition: service_healthy
     restart: unless-stopped
 
@@ -82,3 +103,4 @@ services:
 volumes:
   mlflow-data:
   airflow-home:
+  postgres-data:
