@@ -274,6 +274,13 @@ svg .ax{font-size:10px}
     background:#fffbeb!important;border:1px solid #fcd34d!important}
   .take{background:#f0f9ff!important;border-left:3px solid #0369a1!important}
 }
+
+/* ---------- illustrations ---------- */
+.hero{margin:.2rem 0 .9rem}
+.plate{width:min(258px,46vw);height:auto;display:block;transform:rotate(-1.6deg);
+  filter:drop-shadow(0 10px 22px rgba(0,0,0,.42));border-radius:10px}
+.legend span{gap:.35rem}
+.veh{width:17px;height:17px;color:var(--ink2);flex:0 0 auto;opacity:.85}
 </style>
 </head>
 <body>
@@ -284,6 +291,22 @@ svg .ax{font-size:10px}
   en une phrase : les données, le pipeline, le résultat principal, puis ce que le système apporte
   malgré un modèle qui perd.</aside>
   <p class="kicker">Projet MLOps · données ouvertes du Royaume du Maroc</p>
+  <div class="hero"><svg class="plate" viewBox="0 0 260 76" role="img" aria-label="Plaque d'immatriculation marocaine">
+  <defs>
+    <linearGradient id="plateBg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f8fafc"/><stop offset="1" stop-color="#dbe3ee"/>
+    </linearGradient>
+  </defs>
+  <rect x="1.5" y="1.5" width="257" height="73" rx="9" fill="url(#plateBg)" stroke="#94a3b8" stroke-width="3"/>
+  <rect x="10" y="10" width="240" height="56" rx="5" fill="none" stroke="#cbd5e1" stroke-width="1.2"/>
+  <text x="30" y="52" font-family="ui-monospace,Menlo,monospace" font-size="34" font-weight="700"
+        fill="#0f172a" letter-spacing="2">45128</text>
+  <text x="150" y="52" font-family="'Geeza Pro','Noto Naskh Arabic',serif" font-size="34"
+        font-weight="700" fill="#0f172a">أ</text>
+  <line x1="192" y1="14" x2="192" y2="62" stroke="#cbd5e1" stroke-width="1.2"/>
+  <text x="222" y="50" font-family="ui-monospace,Menlo,monospace" font-size="28" font-weight="700"
+        fill="#0f172a">6</text>
+</svg></div>
   <h1>Prévoir les immatriculations<br><span class="hl">et rendre le pipeline fiable</span></h1>
   <p class="lead">75 centres d'immatriculation, 3 catégories de véhicules, trois publications
     annuelles de la NARSA sur data.gov.ma. L'objectif n'était pas seulement de prédire,
@@ -320,7 +343,7 @@ svg .ax{font-size:10px}
   <div class="split">
       <div>
         <svg viewBox="0 0 780 390" role="img" aria-label="Immatriculations par année et catégorie"><line x1="58" y1="356.0" x2="768" y2="356.0" stroke="rgba(148,163,184,.15)"/><text x="48" y="360.0" text-anchor="end" class="ax">0k</text><line x1="58" y1="246.0" x2="768" y2="246.0" stroke="rgba(148,163,184,.15)"/><text x="48" y="250.0" text-anchor="end" class="ax">50k</text><line x1="58" y1="136.0" x2="768" y2="136.0" stroke="rgba(148,163,184,.15)"/><text x="48" y="140.0" text-anchor="end" class="ax">100k</text><line x1="58" y1="26.0" x2="768" y2="26.0" stroke="rgba(148,163,184,.15)"/><text x="48" y="30.0" text-anchor="end" class="ax">150k</text><rect x="104.3" y="299.2" width="44.0" height="56.8" rx="4" fill="#fbbf24" opacity=".93"><title>Motocyclettes 2021 : 25 815</title></rect><text x="126.3" y="292.2" text-anchor="middle" class="ax-val">26k</text><rect x="152.3" y="220.1" width="44.0" height="135.9" rx="4" fill="#2dd4bf" opacity=".93"><title>Véhicules utilitaires 2021 : 61 791</title></rect><text x="174.3" y="213.1" text-anchor="middle" class="ax-val">62k</text><rect x="200.3" y="45.3" width="44.0" height="310.7" rx="4" fill="#38bdf8" opacity=".93"><title>Voitures de tourisme 2021 : 141 205</title></rect><text x="222.3" y="38.3" text-anchor="middle" class="ax-val">141k</text><text x="176.3" y="379" text-anchor="middle" class="ax-strong">2021</text><rect x="341.0" y="310.3" width="44.0" height="45.7" rx="4" fill="#fbbf24" opacity=".93"><title>Motocyclettes 2022 : 20 770</title></rect><text x="363.0" y="303.3" text-anchor="middle" class="ax-val">21k</text><rect x="389.0" y="247.7" width="44.0" height="108.3" rx="4" fill="#2dd4bf" opacity=".93"><title>Véhicules utilitaires 2022 : 49 246</title></rect><text x="411.0" y="240.7" text-anchor="middle" class="ax-val">49k</text><rect x="437.0" y="49.5" width="44.0" height="306.5" rx="4" fill="#38bdf8" opacity=".93"><title>Voitures de tourisme 2022 : 139 309</title></rect><text x="459.0" y="42.5" text-anchor="middle" class="ax-val">139k</text><text x="413.0" y="379" text-anchor="middle" class="ax-strong">2022</text><rect x="577.7" y="308.9" width="44.0" height="47.1" rx="4" fill="#fbbf24" opacity=".93"><title>Motocyclettes 2023 : 21 408</title></rect><text x="599.7" y="301.9" text-anchor="middle" class="ax-val">21k</text><rect x="625.7" y="259.8" width="44.0" height="96.2" rx="4" fill="#2dd4bf" opacity=".93"><title>Véhicules utilitaires 2023 : 43 727</title></rect><text x="647.7" y="252.8" text-anchor="middle" class="ax-val">44k</text><rect x="673.7" y="58.0" width="44.0" height="298.0" rx="4" fill="#38bdf8" opacity=".93"><title>Voitures de tourisme 2023 : 135 475</title></rect><text x="695.7" y="51.0" text-anchor="middle" class="ax-val">135k</text><text x="649.7" y="379" text-anchor="middle" class="ax-strong">2023</text></svg>
-        <div class="legend"><span><i style="background:#38bdf8"></i>Voitures de tourisme</span><span><i style="background:#2dd4bf"></i>Véhicules utilitaires</span><span><i style="background:#fbbf24"></i>Motocyclettes</span></div>
+        <div class="legend"><span><i style="background:#38bdf8"></i><svg class="veh" viewBox="0 0 40 40" role="img" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M4 26h3l4-9h14l4 9h3v6H4z"/><circle cx="11" cy="33" r="3.2"/><circle cx="25" cy="33" r="3.2"/></svg>Voitures de tourisme</span><span><i style="background:#2dd4bf"></i><svg class="veh" viewBox="0 0 40 40" role="img" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M4 18h16v14H4z"/><path d="M20 22h6l4 6v4h-10z"/><circle cx="11" cy="34" r="3"/><circle cx="25" cy="34" r="3"/></svg>Véhicules utilitaires</span><span><i style="background:#fbbf24"></i><svg class="veh" viewBox="0 0 40 40" role="img" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><circle cx="9" cy="32" r="5"/><circle cx="27" cy="32" r="5"/><path d="M9 32l6-10h7l-3 10"/><path d="M16 22h6"/></svg>Motocyclettes</span></div>
         <p class="cap">Les voitures de tourisme pèsent 65 % du volume total,
         les véhicules utilitaires 24 %
         et les motocyclettes 11 %.</p>

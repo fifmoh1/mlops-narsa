@@ -112,11 +112,57 @@ def chart_yearly_by_category(totals: pd.DataFrame, width: int = 780, height: int
     return "".join(parts)
 
 
-def legend_categories() -> str:
-    """Legende HTML des categories (typographie maitrisee, hors SVG)."""
+# ---------------------------------------------------------------------------
+# Illustrations originales (SVG inline : vectorielles, libres de droits)
+# ---------------------------------------------------------------------------
+def svg_plate(text: str = "45128", letter: str = "أ", region: str = "6") -> str:
+    """Plaque d'immatriculation marocaine stylisee (illustration, non officielle)."""
+    return f"""<svg class="plate" viewBox="0 0 260 76" role="img" aria-label="Plaque d'immatriculation marocaine">
+  <defs>
+    <linearGradient id="plateBg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f8fafc"/><stop offset="1" stop-color="#dbe3ee"/>
+    </linearGradient>
+  </defs>
+  <rect x="1.5" y="1.5" width="257" height="73" rx="9" fill="url(#plateBg)" stroke="#94a3b8" stroke-width="3"/>
+  <rect x="10" y="10" width="240" height="56" rx="5" fill="none" stroke="#cbd5e1" stroke-width="1.2"/>
+  <text x="30" y="52" font-family="ui-monospace,Menlo,monospace" font-size="34" font-weight="700"
+        fill="#0f172a" letter-spacing="2">{text}</text>
+  <text x="150" y="52" font-family="'Geeza Pro','Noto Naskh Arabic',serif" font-size="34"
+        font-weight="700" fill="#0f172a">{letter}</text>
+  <line x1="192" y1="14" x2="192" y2="62" stroke="#cbd5e1" stroke-width="1.2"/>
+  <text x="222" y="50" font-family="ui-monospace,Menlo,monospace" font-size="28" font-weight="700"
+        fill="#0f172a">{region}</text>
+</svg>"""
+
+
+def svg_vehicle(kind: str) -> str:
+    """Silhouette de vehicule, en trait, pour illustrer une categorie."""
+    shapes = {
+        "voitures_tourisme": (
+            '<path d="M4 26h3l4-9h14l4 9h3v6H4z"/>'
+            '<circle cx="11" cy="33" r="3.2"/><circle cx="25" cy="33" r="3.2"/>'
+        ),
+        "vehicules_utilitaires": (
+            '<path d="M4 18h16v14H4z"/><path d="M20 22h6l4 6v4h-10z"/>'
+            '<circle cx="11" cy="34" r="3"/><circle cx="25" cy="34" r="3"/>'
+        ),
+        "motocyclettes": (
+            '<circle cx="9" cy="32" r="5"/><circle cx="27" cy="32" r="5"/>'
+            '<path d="M9 32l6-10h7l-3 10"/><path d="M16 22h6"/>'
+        ),
+    }
+    return (
+        '<svg class="veh" viewBox="0 0 40 40" role="img" aria-hidden="true" '
+        'fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" '
+        'stroke-linecap="round">' + shapes[kind] + "</svg>"
+    )
+
+
+def legend_categories():
+    """Legende des categories : icone de vehicule + couleur + libelle."""
     items = "".join(
-        f'<span><i style="background:{colour}"></i>{label}</span>'
-        for label, colour in CATEGORIES.values()
+        f'<span><i style="background:{colour}"></i>{svg_vehicle(key)}{label}</span>'
+        for key, (label, colour) in CATEGORIES.items()
     )
     return f'<div class="legend">{items}</div>'
 
@@ -487,12 +533,13 @@ def build() -> Path:
 
     slides = [
         # 1 — titre
-        """
+        f"""
 <section class="slide title">
   <aside class="notes">Cette diapositive reste affichée pendant l'installation. Annoncer le plan
   en une phrase : les données, le pipeline, le résultat principal, puis ce que le système apporte
   malgré un modèle qui perd.</aside>
   <p class="kicker">Projet MLOps · données ouvertes du Royaume du Maroc</p>
+  <div class="hero">{svg_plate()}</div>
   <h1>Prévoir les immatriculations<br><span class="hl">et rendre le pipeline fiable</span></h1>
   <p class="lead">75 centres d'immatriculation, 3 catégories de véhicules, trois publications
     annuelles de la NARSA sur data.gov.ma. L'objectif n'était pas seulement de prédire,

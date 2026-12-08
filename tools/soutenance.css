@@ -268,3 +268,10 @@ svg .ax{font-size:10px}
     background:#fffbeb!important;border:1px solid #fcd34d!important}
   .take{background:#f0f9ff!important;border-left:3px solid #0369a1!important}
 }
+
+/* ---------- illustrations ---------- */
+.hero{margin:.2rem 0 .9rem}
+.plate{width:min(258px,46vw);height:auto;display:block;transform:rotate(-1.6deg);
+  filter:drop-shadow(0 10px 22px rgba(0,0,0,.42));border-radius:10px}
+.legend span{gap:.35rem}
+.veh{width:17px;height:17px;color:var(--ink2);flex:0 0 auto;opacity:.85}
