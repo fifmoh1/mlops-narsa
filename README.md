@@ -132,6 +132,7 @@ registre MLflow (et signale explicitement tout repli sur la persistance).
 | `make lint` | ruff + mypy |
 | `make ci` | gate CI locale : lint + tests + `dvc repro --check` + build Docker |
 | `make eda` | analyse exploratoire (figures + note de synthèse) |
+| `make soutenance` | régénère le support de soutenance depuis `reports/` |
 | `make up` | démarre MLflow + Airflow + API + interface (Docker Compose) |
 | `make down` | arrête la stack |
 
@@ -172,7 +173,7 @@ registre MLflow (et signale explicitement tout repli sur la persistance).
 | [`docs/decisions/`](docs/decisions/) | décisions d'architecture (ADR 0001-0006) |
 | [`PLAN_NARSA_MLOps.md`](PLAN_NARSA_MLOps.md) | plan de projet et suivi |
 | [`docs/guide.html`](docs/guide.html) | **guide de lecture** : carte du dépôt, ordre de construction, preuve par livrable, 8 notions à défendre, parcours de lecture |
-| [`docs/soutenance.html`](docs/soutenance.html) | support de soutenance (14 diapositives, autonome — ouvrir dans un navigateur, `Ctrl/Cmd+P` pour le PDF) |
+| [`docs/soutenance.html`](docs/soutenance.html) | support de soutenance (12 diapositives, autonome, **généré** depuis les artefacts mesurés — `make soutenance`) |
 
 ## 9. Références
 

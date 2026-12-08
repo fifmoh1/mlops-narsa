@@ -4,7 +4,7 @@ SHELL := /bin/bash
 UV      ?= uv
 COMPOSE ?= docker compose
 
-.PHONY: help setup env data eda repro train train-dry test lint format ci up down logs mlflow clean
+.PHONY: help setup env data soutenance eda repro train train-dry test lint format ci up down logs mlflow clean
 
 help: ## Affiche cette aide
 	@grep -hE '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-12s\033[0m %s\n", $$1, $$2}'
@@ -21,6 +21,9 @@ data: ## Ingestion + nettoyage + validation des donnees
 
 repro: ## Pipeline complet (dvc repro)
 	$(UV) run dvc repro
+
+soutenance: ## Regenere le support de soutenance depuis les artefacts mesures
+	$(UV) run python tools/build_soutenance.py
 
 eda: ## Analyse exploratoire (figures + synthese FR dans reports/)
 	$(UV) run python -m narsa.eda

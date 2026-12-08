@@ -3,367 +3,460 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Soutenance — Prévision des immatriculations (MLOps NARSA)</title>
-<style>
-  :root{
-    --navy:#0b1220; --navy2:#111c33; --ink:#0f172a; --muted:#94a3b8;
-    --line:rgba(148,163,184,.22); --paper:#f8fafc;
-    --accent:#0ea5e9; --teal:#14b8a6; --amber:#f59e0b; --rose:#e11d48;
-    --font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
-  }
-  *{box-sizing:border-box}
-  html,body{height:100%;margin:0}
-  body{
-    background:radial-gradient(1200px 700px at 20% -10%,#16233d 0%,var(--navy) 55%,#070d18 100%);
-    color:#e2e8f0;font-family:var(--font);overflow:hidden;
-  }
-  .deck{position:relative;height:100%;width:100%}
-  .slide{
-    position:absolute;inset:0;display:none;flex-direction:column;justify-content:center;
-    padding:clamp(1.4rem,4vw,4rem);max-width:1180px;margin:0 auto;
-  }
-  .slide.active{display:flex;animation:in .32s ease both}
-  @keyframes in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+<title>Soutenance — Immatriculations au Maroc (MLOps)</title>
+<style>/* Support de soutenance — mise en page 16:9, une idée par diapositive. */
 
-  h1{font-size:clamp(1.7rem,4.4vw,3.1rem);line-height:1.12;margin:0 0 .6rem;letter-spacing:-.025em}
-  h2{font-size:clamp(1.25rem,2.7vw,2rem);margin:0 0 1.1rem;letter-spacing:-.02em}
-  h2::after{content:"";display:block;width:56px;height:3px;margin-top:.55rem;border-radius:2px;
-    background:linear-gradient(90deg,var(--accent),var(--teal))}
-  p,li{font-size:clamp(.86rem,1.55vw,1.06rem);line-height:1.6;color:#cbd5e1}
-  .lead{font-size:clamp(.95rem,1.9vw,1.3rem);color:#e2e8f0}
-  .muted{color:var(--muted)}
-  strong{color:#fff}
-  .accent{color:var(--accent)} .teal{color:var(--teal)} .rose{color:var(--rose)} .amber{color:var(--amber)}
+*,*::before,*::after{box-sizing:border-box}
 
-  ul{margin:.4rem 0 0;padding-left:1.15rem;display:grid;gap:.5rem}
-  li::marker{color:var(--accent)}
+:root{
+  --bg:#080d18;
+  --panel:rgba(255,255,255,.035);
+  --line:rgba(148,163,184,.18);
+  --ink:#f1f5f9;
+  --ink2:#cbd5e1;
+  --muted:#8496ad;
+  --sky:#38bdf8;
+  --teal:#2dd4bf;
+  --amber:#fbbf24;
+  --rose:#f43f5e;
+  --font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
 
-  .grid{display:grid;gap:1rem}
-  .g2{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .g3{grid-template-columns:repeat(3,minmax(0,1fr))}
-  @media(max-width:820px){.g2,.g3{grid-template-columns:1fr}}
+html,body{height:100%}
+body{
+  margin:0;
+  background:
+    radial-gradient(1000px 620px at 14% -14%, #16233f 0%, transparent 62%),
+    radial-gradient(760px 520px at 92% 108%, #10283a 0%, transparent 58%),
+    var(--bg);
+  color:var(--ink);
+  font-family:var(--font);
+  line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+  overflow:hidden;
+}
 
-  .card{background:rgba(255,255,255,.045);border:1px solid var(--line);border-radius:16px;padding:1rem 1.1rem}
-  .card h3{margin:0 0 .35rem;font-size:.95rem;letter-spacing:.01em}
-  .card p{margin:0;font-size:.86rem}
+/* barre de progression */
+.bar{position:fixed;top:0;left:0;height:3px;width:0;z-index:10;
+  background:linear-gradient(90deg,var(--sky),var(--teal));transition:width .28s ease}
 
-  .kpi{font-size:clamp(1.5rem,3.4vw,2.3rem);font-weight:700;letter-spacing:-.03em;margin:0;font-variant-numeric:tabular-nums}
-  .kpi-label{font-size:.72rem;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);margin:0 0 .25rem;font-weight:600}
+/* ---------- diapositives ---------- */
+.deck{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:clamp(.8rem,2.4vw,2.2rem)}
+.slide{
+  display:none;flex-direction:column;justify-content:center;
+  width:min(1240px,100%);max-height:min(790px,100%);overflow:auto;
+  aspect-ratio:16/9;
+  padding:clamp(1.3rem,3vw,2.6rem) clamp(1.5rem,3.4vw,3rem);
+  animation:rise .3s ease both;
+}
+.slide.on{display:flex}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@media (max-width:900px){.slide{aspect-ratio:auto;max-height:none;overflow:visible}}
 
-  table{width:100%;border-collapse:collapse;font-size:clamp(.74rem,1.35vw,.92rem)}
-  th,td{text-align:left;padding:.5rem .55rem;border-bottom:1px solid rgba(148,163,184,.16)}
-  th{color:var(--muted);font-size:.7rem;text-transform:uppercase;letter-spacing:.07em;font-weight:600}
-  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
-  tr.win td{background:rgba(20,184,166,.1);font-weight:600;color:#fff}
+/* ---------- typographie ---------- */
+h1{font-size:clamp(1.7rem,4.4vw,3.15rem);line-height:1.08;letter-spacing:-.03em;margin:.2rem 0 0;font-weight:750}
+h1 .hl{background:linear-gradient(90deg,var(--sky),var(--teal));-webkit-background-clip:text;background-clip:text;color:transparent}
+h2{font-size:clamp(1.3rem,3.1vw,2.2rem);line-height:1.16;letter-spacing:-.025em;margin:.15rem 0 1.1rem;font-weight:700}
+h2.big{font-size:clamp(1.5rem,3.6vw,2.6rem);line-height:1.14}
+h2 .hl{color:var(--teal)}
+.eyebrow{margin:0 0 .3rem;font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--teal);font-weight:700}
+.kicker{margin:0;font-size:.78rem;letter-spacing:.2em;text-transform:uppercase;color:var(--sky);font-weight:700}
+.lead{font-size:clamp(.9rem,1.7vw,1.14rem);color:var(--ink2);margin:.8rem 0 0;max-width:56ch}
+.sub{color:var(--muted);font-size:.86rem;margin:-.6rem 0 1.1rem}
+.cap{color:var(--muted);font-size:.8rem;margin:.75rem 0 0;line-height:1.45}
+.cap b{color:var(--ink2)}
 
-  pre{background:rgba(0,0,0,.38);border:1px solid var(--line);border-radius:12px;padding:.85rem 1rem;
-      font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:clamp(.66rem,1.2vw,.82rem);
-      color:#bae6fd;overflow-x:auto;margin:0;line-height:1.65}
-  .cmt{color:#64748b}
+/* ---------- structures ---------- */
+.split{display:grid;grid-template-columns:1.35fr .85fr;gap:clamp(1rem,2.4vw,2rem);align-items:center}
+@media (max-width:900px){.split{grid-template-columns:1fr}}
+.cols3{display:grid;grid-template-columns:repeat(3,1fr);gap:.8rem}
+@media (max-width:900px){.cols3{grid-template-columns:1fr}}
 
-  .badge{display:inline-block;font-size:.7rem;padding:.22rem .6rem;border-radius:999px;
-    border:1px solid var(--line);color:#cbd5e1;background:rgba(148,163,184,.09);margin-right:.35rem}
-  .badge.ok{border-color:rgba(20,184,166,.5);color:#5eead4;background:rgba(20,184,166,.12)}
+/* chiffres clés */
+.facts{list-style:none;margin:0;padding:0;display:grid;gap:.65rem}
+.facts li{display:grid;gap:.1rem;padding-left:.85rem;border-left:2px solid var(--line)}
+.facts b{font-size:clamp(1.15rem,2.3vw,1.62rem);letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:#fff;line-height:1.1}
+.facts span{font-size:.81rem;color:var(--muted);line-height:1.4}
 
-  .flow{display:flex;flex-wrap:wrap;gap:.45rem;align-items:center;font-size:clamp(.68rem,1.25vw,.84rem)}
-  .flow span{background:rgba(14,165,233,.13);border:1px solid rgba(14,165,233,.35);color:#7dd3fc;
-    padding:.34rem .6rem;border-radius:9px}
-  .flow i{color:var(--muted);font-style:normal}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:.85rem 1rem;display:grid;gap:.25rem}
+.card b{font-size:.94rem}
+.card span{font-size:.78rem;color:var(--muted);line-height:1.45}
 
-  .title-slide{justify-content:center}
-  .title-slide .kicker{color:var(--teal);font-size:.8rem;letter-spacing:.16em;text-transform:uppercase;margin:0 0 1rem}
-  .title-slide .meta{margin-top:2rem;color:var(--muted);font-size:.84rem}
-  .rule{width:100%;height:1px;background:linear-gradient(90deg,var(--accent),transparent);margin:1.4rem 0;border:0}
+/* ---------- graphiques ---------- */
+svg{width:100%;height:auto;display:block;overflow:visible}
+svg .ax{fill:var(--muted);font-size:10.5px;font-family:var(--font)}
+svg .ax-strong{fill:var(--ink2);font-size:11px;font-weight:600;font-family:var(--font)}
+svg .ax-bad{fill:var(--rose);font-size:10px;font-weight:700;font-family:var(--font)}
+svg rect,svg circle{transition:opacity .15s ease}
+svg rect:hover{opacity:.8}
 
-  .quote{border-left:3px solid var(--amber);padding:.2rem 0 .2rem 1rem;color:#fde68a;
-    font-size:clamp(.9rem,1.7vw,1.1rem);margin:.6rem 0}
+/* ---------- schema d'architecture ---------- */
+.arch{display:grid;gap:.7rem;margin:.4rem 0 0}
+.arch-row{display:grid;grid-template-columns:1fr auto 1fr;gap:.55rem;align-items:center}
+.arch-row.stages{grid-template-columns:repeat(5,1fr);margin:.15rem 0}
+.arch-row.side{grid-template-columns:repeat(3,1fr);margin-top:.35rem}
+.arch-row:last-child{grid-template-columns:repeat(3,1fr)}
+.box{border:1px solid var(--line);background:var(--panel);border-radius:11px;padding:.6rem .8rem;text-align:center}
+.box b{display:block;font-size:.9rem}
+.box span{font-size:.7rem;color:var(--muted)}
+.box.src{border-color:rgba(56,189,248,.4);background:rgba(56,189,248,.09)}
+.box.dag{border-color:rgba(45,212,191,.4);background:rgba(45,212,191,.09)}
+.box.reg{border-color:rgba(251,191,36,.4);background:rgba(251,191,36,.09)}
+.box.api{border-color:rgba(56,189,248,.4);background:rgba(56,189,248,.09)}
+.box.ui{border-color:rgba(45,212,191,.4);background:rgba(45,212,191,.09)}
+.pipe{display:grid;place-items:center;position:relative;min-width:64px}
+.pipe::before{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:linear-gradient(90deg,transparent,var(--line),transparent)}
+.pipe .lbl{position:relative;background:#0b1220;padding:0 .4rem;font-size:.62rem;text-transform:uppercase;
+  letter-spacing:.1em;color:var(--muted)}
+.stage{background:rgba(148,163,184,.08);border:1px solid var(--line);border-radius:9px;
+  padding:.42rem .3rem;text-align:center;font-size:.78rem;font-weight:600}
+.stage small{display:block;font-weight:400;font-size:.62rem;color:var(--muted);margin-top:.1rem}
+.chip2{font-size:.7rem;text-align:center;color:var(--muted);border:1px dashed var(--line);
+  border-radius:8px;padding:.35rem .4rem}
 
-  footer{
-    position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:space-between;
-    align-items:center;padding:.6rem clamp(1rem,4vw,3rem);font-size:.72rem;color:#64748b;
-    pointer-events:none;
-  }
-  .nav{display:flex;gap:.4rem;pointer-events:auto}
-  .nav button{
-    background:rgba(255,255,255,.06);border:1px solid var(--line);color:#cbd5e1;
-    width:34px;height:30px;border-radius:8px;cursor:pointer;font-size:.9rem;line-height:1;
-  }
-  .nav button:hover{background:rgba(255,255,255,.12)}
-  .progress{position:fixed;top:0;left:0;height:2px;background:var(--accent);transition:width .25s ease;z-index:5}
+/* ---------- comparatif de dérive ---------- */
+.drift{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin:.3rem 0 0}
+@media (max-width:760px){.drift{grid-template-columns:1fr}}
+.drift-col{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:.8rem .9rem}
+.drift-title{margin:0 0 .5rem;font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.sheet{font-size:.82rem;border-radius:8px;padding:.4rem .6rem;margin-bottom:.5rem;font-family:var(--mono)}
+.sheet.good{background:rgba(45,212,191,.12);border:1px solid rgba(45,212,191,.4);color:#99f6e4}
+.sheet.bad{background:rgba(244,63,94,.12);border:1px solid rgba(244,63,94,.42);color:#fecdd3}
+.rename{font-size:.62rem;letter-spacing:.06em;text-transform:uppercase;opacity:.85;margin-left:.3rem}
+.cols{display:grid;grid-template-columns:repeat(5,1fr);gap:.25rem;font-family:var(--mono);font-size:.72rem;text-align:center}
+.col{padding:.35rem .1rem;border-radius:5px;background:rgba(148,163,184,.07);color:var(--ink2)}
+.col.head{font-size:.6rem;color:var(--muted);background:transparent}
+.col.label{background:rgba(56,189,248,.16);color:#bae6fd}
+.col.shift{background:rgba(244,63,94,.22);color:#fecdd3;font-weight:700}
+.drift-fix{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.85rem}
+.pill{font-size:.72rem;padding:.22rem .6rem;border-radius:999px;border:1px solid var(--line);
+  background:rgba(45,212,191,.1);color:#99f6e4}
 
-  @media print{
-    body{background:#fff;color:#0f172a;overflow:visible}
-    .slide{position:relative;display:flex!important;page-break-after:always;break-after:page;
-      min-height:100vh;color:#0f172a}
-    .slide, .slide *{color:#0f172a!important}
-    .card{background:#fff;border-color:#e2e8f0}
-    footer,.progress{display:none}
-    h2::after{background:#0ea5e9}
-  }
+/* ---------- titres ---------- */
+.slide.title{justify-content:center;text-align:left}
+.slide.title.end{text-align:center;align-items:center}
+.badges{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:1.6rem}
+.badges span{font-size:.7rem;padding:.24rem .62rem;border-radius:999px;border:1px solid var(--line);
+  color:var(--ink2);background:rgba(148,163,184,.1)}
+.slide.statement{text-align:left}
+
+pre{background:rgba(0,0,0,.42);border:1px solid var(--line);border-radius:12px;
+  padding:.9rem 1rem;font-family:var(--mono);font-size:clamp(.66rem,1.15vw,.8rem);
+  line-height:1.7;color:#bae6fd;overflow-x:auto;margin:0}
+pre .c{color:#5b6b82}
+.ok{color:var(--teal);font-weight:700}
+
+/* ---------- navigation ---------- */
+.nav{position:fixed;bottom:.8rem;right:1rem;display:flex;align-items:center;gap:.5rem;z-index:10}
+.nav button{background:rgba(255,255,255,.06);border:1px solid var(--line);color:var(--ink2);
+  width:32px;height:28px;border-radius:7px;cursor:pointer;font-size:.85rem;line-height:1}
+.nav button:hover{background:rgba(255,255,255,.13)}
+.nav span{font-size:.7rem;color:var(--muted);font-variant-numeric:tabular-nums}
+
+/* ---------- impression ---------- */
+@media print{
+  @page{size:A4 landscape;margin:8mm}
+  html,body{height:auto;overflow:visible;background:#fff}
+  .bar,.nav{display:none}
+  .deck{position:static;display:block;padding:0}
+  /* `animation-fill-mode: both` laisse l'etat initial (opacity 0) si l'animation ne
+     s'execute pas : en impression, cela produirait des diapositives BLANCHES.
+     On neutralise donc l'animation et on force l'opacite. */
+  .slide{display:flex!important;position:static;aspect-ratio:auto;max-height:none;
+    animation:none!important;opacity:1!important;transform:none!important;
+    page-break-after:always;break-after:page;height:190mm;color:#0f172a;
+    padding:10mm;border:1px solid #e2e8f0;margin-bottom:4mm}
+  .slide *{color:#0f172a!important;background:none!important;-webkit-text-fill-color:currentColor!important}
+  .slide .hl{color:#0369a1!important}
+  .eyebrow,.kicker{color:#0369a1!important}
+  .cap,.facts span,.box span,.stage small,.col.head{color:#64748b!important}
+  .card,.box,.drift-col,.chip2,.sheet,.col,pre{border:1px solid #cbd5e1!important}
+  svg .ax{fill:#475569}
+  svg .ax-strong{fill:#0f172a}
+}
+
+/* ---------- légende de graphique ---------- */
+.legend{display:flex;flex-wrap:wrap;gap:.3rem 1.1rem;margin:.55rem 0 0;font-size:.76rem;color:var(--ink2)}
+.legend span{display:inline-flex;align-items:center;gap:.4rem}
+.legend i{width:10px;height:10px;border-radius:3px;display:inline-block}
+svg .ax-val{fill:#94a3b8;font-size:9.5px;font-weight:600;font-family:var(--font)}
+
+/* ---------- bloc de lecture ---------- */
+.reading{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:.9rem 1.05rem}
+.reading-title{margin:0 0 .5rem;font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;color:var(--teal);font-weight:700}
+.reading p{font-size:.86rem;line-height:1.6;color:var(--ink2);margin:.42rem 0}
+.reading p:last-child{margin-bottom:0}
+.reading b{color:#fff}
+.reading .rose{color:var(--rose)}
+.reading .muted{color:var(--muted);font-size:.76rem;font-style:italic}
+
+/* ---------- architecture : flux vertical ---------- */
+.arch2{display:grid;grid-template-columns:1.55fr .85fr;gap:1.1rem;align-items:start}
+@media(max-width:980px){.arch2{grid-template-columns:1fr}}
+.flowmap{display:grid;gap:.18rem}
+.layer{display:grid;gap:.22rem}
+.layer .lbl{font-size:.63rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.bx{border:1px solid var(--line);background:var(--panel);border-radius:11px;padding:.62rem .85rem;
+  display:flex;align-items:baseline;gap:.55rem}
+.bx b{font-size:.94rem;white-space:nowrap}
+.bx span{font-size:.76rem;color:var(--muted)}
+.bx.src{border-color:rgba(56,189,248,.4);background:rgba(56,189,248,.08)}
+.bx.dag{border-color:rgba(45,212,191,.4);background:rgba(45,212,191,.08)}
+.bx.reg{border-color:rgba(251,191,36,.42);background:rgba(251,191,36,.08)}
+.bx.api{border-color:rgba(56,189,248,.4);background:rgba(56,189,248,.08);flex-wrap:wrap}
+.bx.ui{border-color:rgba(45,212,191,.4);background:rgba(45,212,191,.08);padding:.28rem .6rem}
+.chain{display:flex;align-items:center;gap:.3rem;flex-wrap:wrap}
+.chain .stg{background:rgba(148,163,184,.1);border:1px solid rgba(148,163,184,.28);border-radius:9px;
+  padding:.48rem .78rem;font-size:.84rem;font-weight:650}
+.chain .arrow{color:#5b6b82}
+.down{height:20px;margin-left:1.3rem;border-left:2px solid rgba(148,163,184,.4);position:relative}
+.down::after{content:"";position:absolute;bottom:-1px;left:-4px;border-left:4px solid transparent;
+  border-right:5px solid transparent;border-top:6px solid rgba(148,163,184,.55)}
+.pillars{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:.85rem .95rem}
+.pillars-title{margin:0 0 .6rem;font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:var(--sky);font-weight:700}
+.pillar{display:grid;gap:.1rem;padding:.4rem 0;border-bottom:1px solid rgba(148,163,184,.13)}
+.pillar:last-of-type{border-bottom:none}
+.pillar b{font-size:.82rem}
+.pillar span{font-size:.7rem;color:var(--muted);line-height:1.4}
+.pillars-note{margin:.55rem 0 0;font-size:.7rem;color:var(--muted);line-height:1.45;font-style:italic}
+.arch2 code{font-size:.85em}
 </style>
 </head>
 <body>
-<div class="progress" id="progress"></div>
-<div class="deck" id="deck">
+<div class="bar" id="bar"></div>
+<main class="deck" id="deck">
+<section class="slide title">
+  <p class="kicker">Projet MLOps · data.gov.ma</p>
+  <h1>Prévoir les immatriculations<br><span class="hl">et rendre le pipeline fiable</span></h1>
+  <p class="lead">75 centres · 3 catégories · 2021–2023</p>
+  <div class="badges">
+    <span>81 tests</span><span>8 décisions</span><span>4 services conteneurisés</span>
+  </div>
+</section>
 
-  <!-- 1 -->
-  <section class="slide active title-slide">
-    <p class="kicker">Projet MLOps — données ouvertes du Royaume du Maroc</p>
-    <h1>Prévoir les immatriculations de véhicules<br>et rendre le pipeline fiable</h1>
-    <p class="lead muted">NARSA · data.gov.ma · 75 centres d'immatriculation · 2021-2023</p>
-    <hr class="rule">
-    <p class="lead">Un pipeline complet — ingestion, validation, entraînement, registre, service,
-    interface — et un résultat principal assumé : <strong>la simplicité gagne</strong>.</p>
-    <div class="meta">
-      <span class="badge ok">81 tests</span>
-      <span class="badge ok">8 décisions documentées</span>
-      <span class="badge ok">pile dockerisée vérifiée</span>
+<section class="slide">
+  <p class="eyebrow">Les données</p>
+  <h2>638 k immatriculations, 75 centres</h2>
+  <div class="split">
+    <div>
+      <svg viewBox="0 0 780 390" role="img" aria-label="Immatriculations par année et catégorie"><line x1="58" y1="356.0" x2="768" y2="356.0" stroke="rgba(148,163,184,.15)"/><text x="48" y="360.0" text-anchor="end" class="ax">0k</text><line x1="58" y1="246.0" x2="768" y2="246.0" stroke="rgba(148,163,184,.15)"/><text x="48" y="250.0" text-anchor="end" class="ax">50k</text><line x1="58" y1="136.0" x2="768" y2="136.0" stroke="rgba(148,163,184,.15)"/><text x="48" y="140.0" text-anchor="end" class="ax">100k</text><line x1="58" y1="26.0" x2="768" y2="26.0" stroke="rgba(148,163,184,.15)"/><text x="48" y="30.0" text-anchor="end" class="ax">150k</text><rect x="104.3" y="299.2" width="44.0" height="56.8" rx="4" fill="#fbbf24" opacity=".93"><title>Motocyclettes 2021 : 25 815</title></rect><text x="126.3" y="292.2" text-anchor="middle" class="ax-val">26k</text><rect x="152.3" y="220.1" width="44.0" height="135.9" rx="4" fill="#2dd4bf" opacity=".93"><title>Véhicules utilitaires 2021 : 61 791</title></rect><text x="174.3" y="213.1" text-anchor="middle" class="ax-val">62k</text><rect x="200.3" y="45.3" width="44.0" height="310.7" rx="4" fill="#38bdf8" opacity=".93"><title>Voitures de tourisme 2021 : 141 205</title></rect><text x="222.3" y="38.3" text-anchor="middle" class="ax-val">141k</text><text x="176.3" y="379" text-anchor="middle" class="ax-strong">2021</text><rect x="341.0" y="310.3" width="44.0" height="45.7" rx="4" fill="#fbbf24" opacity=".93"><title>Motocyclettes 2022 : 20 770</title></rect><text x="363.0" y="303.3" text-anchor="middle" class="ax-val">21k</text><rect x="389.0" y="247.7" width="44.0" height="108.3" rx="4" fill="#2dd4bf" opacity=".93"><title>Véhicules utilitaires 2022 : 49 246</title></rect><text x="411.0" y="240.7" text-anchor="middle" class="ax-val">49k</text><rect x="437.0" y="49.5" width="44.0" height="306.5" rx="4" fill="#38bdf8" opacity=".93"><title>Voitures de tourisme 2022 : 139 309</title></rect><text x="459.0" y="42.5" text-anchor="middle" class="ax-val">139k</text><text x="413.0" y="379" text-anchor="middle" class="ax-strong">2022</text><rect x="577.7" y="308.9" width="44.0" height="47.1" rx="4" fill="#fbbf24" opacity=".93"><title>Motocyclettes 2023 : 21 408</title></rect><text x="599.7" y="301.9" text-anchor="middle" class="ax-val">21k</text><rect x="625.7" y="259.8" width="44.0" height="96.2" rx="4" fill="#2dd4bf" opacity=".93"><title>Véhicules utilitaires 2023 : 43 727</title></rect><text x="647.7" y="252.8" text-anchor="middle" class="ax-val">44k</text><rect x="673.7" y="58.0" width="44.0" height="298.0" rx="4" fill="#38bdf8" opacity=".93"><title>Voitures de tourisme 2023 : 135 475</title></rect><text x="695.7" y="51.0" text-anchor="middle" class="ax-val">135k</text><text x="649.7" y="379" text-anchor="middle" class="ax-strong">2023</text></svg>
+      <div class="legend"><span><i style="background:#38bdf8"></i>Voitures de tourisme</span><span><i style="background:#2dd4bf"></i>Véhicules utilitaires</span><span><i style="background:#fbbf24"></i>Motocyclettes</span></div>
+      <p class="cap">Volumes observés par catégorie. Les voitures de tourisme pèsent 65 % du total.</p>
     </div>
-  </section>
-
-  <!-- 2 -->
-  <section class="slide">
-    <h2>La question posée</h2>
-    <p class="lead">La NARSA publie chaque année des classeurs Excel : parc automobile,
-      immatriculations par centre, permis de conduire délivrés.</p>
-    <div class="grid g2" style="margin-top:1.2rem">
-      <div class="card">
-        <h3 class="accent">Question métier</h3>
-        <p>Peut-on anticiper les immatriculations d'un centre et d'une catégorie de véhicule ?</p>
-      </div>
-      <div class="card">
-        <h3 class="teal">Question d'ingénierie</h3>
-        <p>Peut-on le faire de façon <strong>reproductible</strong>, et sans se casser silencieusement
-        quand le producteur modifie ses fichiers ?</p>
-      </div>
-    </div>
-    <p class="quote">Le vrai sujet n'est pas la performance. C'est la fiabilité d'un système
-      qui doit survivre à la prochaine publication.</p>
-  </section>
-
-  <!-- 3 -->
-  <section class="slide">
-    <h2>Les données, et ce qu'elles cachent</h2>
-    <div class="grid g3" style="margin-bottom:1rem">
-      <div class="card"><p class="kpi-label">Panel principal</p><p class="kpi accent">675</p><p>lignes = 3 ans × 75 centres × 3 catégories</p></div>
-      <div class="card"><p class="kpi-label">Permis (2ᵉ cible)</p><p class="kpi teal">300</p><p>lignes, historique 2020-2023</p></div>
-      <div class="card"><p class="kpi-label">Cohérence</p><p class="kpi">75 / 12</p><p>centres et régions, stables sur 3 ans</p></div>
-    </div>
-    <p class="muted">Aucune table de correspondance manuelle : la stabilité vient de la normalisation.</p>
-  </section>
-
-  <!-- 4 -->
-  <section class="slide">
-    <h2>Quatre dérives réelles, absorbées par le code</h2>
-    <table>
-      <thead><tr><th>Problème rencontré</th><th>Solution mise en place</th></tr></thead>
-      <tbody>
-        <tr><td>En-têtes multi-lignes, bilingues FR/AR</td><td>Localisation de la ligne utile par motif</td></tr>
-        <tr><td>Lignes de régions intercalées entre les centres</td><td>Héritage de la région par contexte de lecture</td></tr>
-        <tr><td>La feuille <code>5(1)5(2)</code> devient <code>5</code> en 2023</td><td>Résolution par alias, jamais par position</td></tr>
-        <tr><td>La colonne de l'année se décale d'un fichier à l'autre</td><td>Détection depuis la ligne d'en-tête</td></tr>
-      </tbody>
-    </table>
-    <p class="quote" style="margin-top:1.1rem">Contrôle métier qui prouve que la lecture est juste :
-      <strong>somme des centres + service central = total général déclaré</strong> → 380 / 478 / 559.</p>
-  </section>
-
-  <!-- 5 -->
-  <section class="slide">
-    <h2>Architecture</h2>
-    <div class="flow" style="margin:1rem 0 1.4rem">
-      <span>data.gov.ma (API CKAN)</span><i>→</i>
-      <span>Airflow · DAG mensuel</span><i>→</i>
-      <span>ingest</span><i>→</i><span>clean</span><i>→</i><span>validate</span><i>→</i><span>train</span>
-      <i>→</i><span>MLflow (registre)</span><i>→</i><span>API + interface</span>
-    </div>
-    <div class="grid g2">
-      <div class="card">
-        <h3 class="accent">Reproductibilité</h3>
-        <p><strong>DVC</strong> possède les données, <strong>Git</strong> possède les rapports.
-        <code>dvc repro</code> reconstruit tout ce qui a changé.</p>
-      </div>
-      <div class="card">
-        <h3 class="teal">Garde-fous</h3>
-        <p><strong>Pandera</strong> bloque un schéma inattendu. Le registre ne promeut que le
-        champion réellement mesuré.</p>
-      </div>
-    </div>
-    <p class="muted" style="margin-top:.9rem">uv · DVC · MLflow · Airflow (LocalExecutor + PostgreSQL) ·
-      Pandera · Docker Compose · FastAPI</p>
-  </section>
-
-  <!-- 6 -->
-  <section class="slide">
-    <h2>Méthodologie : trois choix qui protègent le résultat</h2>
-    <ul>
-      <li><strong>Split strictement temporel</strong> — apprentissage 2022, test 2023.
-        Jamais de validation croisée aléatoire : ce serait entraîner sur le futur.</li>
-      <li><strong>On prédit un ratio, pas un niveau</strong> — <code>ratio × année précédente</code>.
-        Ratio proche de 1 = persistance exacte. Le modèle part <em>de</em> la baseline.</li>
-      <li><strong>Réglage sans fuite</strong> — <code>α</code> et <code>λ</code> choisis par
-        <code>GroupKFold</code> groupé par région ; l'année de test n'est jamais utilisée pour régler.</li>
+    <ul class="facts">
+      <li><b>675</b><span>lignes de panel = 3 ans × 75 centres × 3 catégories</span></li>
+      <li><b>−4,2 %</b><span>recul 2023 vs 2022, marché en contraction</span></li>
+      <li><b>61 / 75</b><span>centres en baisse cette année-là</span></li>
     </ul>
-    <p class="quote">Une seule année d'apprentissage : 225 observations. Les modèles sont donc
-      volontairement régularisés.</p>
-  </section>
+  </div>
+</section>
 
-  <!-- 7 -->
-  <section class="slide">
-    <h2>Résultats — la persistance gagne</h2>
-    <table>
-      <thead><tr><th>Modèle</th><th class="num">WMAPE global</th><th class="num">WMAPE centre médian</th><th class="num">Centres battus</th></tr></thead>
-      <tbody>
-        <tr class="win"><td>Persistance (champion)</td><td class="num">10,36 %</td><td class="num">16,85 %</td><td class="num">—</td></tr>
-        <tr><td>LightGBM</td><td class="num">10,72 %</td><td class="num">14,53 %</td><td class="num">53,3 %</td></tr>
-        <tr><td>Ridge</td><td class="num">16,73 %</td><td class="num">16,88 %</td><td class="num">44,0 %</td></tr>
-      </tbody>
-    </table>
-    <p style="margin-top:1.1rem">Sur la seconde cible (permis), même verdict :
-      <strong>5,48 %</strong> pour la persistance contre 7,04 % pour LightGBM.</p>
-    <p class="quote">Deux cibles, trois familles de modèles, un seul gagnant : reconduire l'année précédente.</p>
-  </section>
+<section class="slide">
+  <p class="eyebrow">Le vrai obstacle</p>
+  <h2>Les fichiers changent de forme</h2>
+  <p class="sub">Rien de tout cela n'est annoncé par le producteur : il faut le découvrir et le traiter.</p>
 
-  <!-- 8 -->
-  <section class="slide">
-    <h2>Pourquoi, et pourquoi ce n'est pas un échec</h2>
-    <div class="grid g3">
-      <div class="card"><h3>Séries lisses</h3><p>Un centre qui immatriculait 12 000 véhicules en fait rarement 6 000 l'année suivante.</p></div>
-      <div class="card"><h3>Le signal est un drift</h3><p>Erreur relative médiane de la persistance : <strong class="rose">−10,8 %</strong>. Elle se trompe de façon systématique, mais peu en amplitude.</p></div>
-      <div class="card"><h3>L'agrégat masque tout</h3><p>LightGBM est meilleur sur le centre <em>typique</em>, mais dégrade les très gros centres — et le WMAPE est dominé par eux.</p></div>
+<div class="drift">
+  <div class="drift-col">
+    <p class="drift-title">Fichier 2021-2022</p>
+    <div class="sheet good">feuille <b>5(1)5(2)</b></div>
+    <div class="cols">
+      <div class="col head">A</div><div class="col head">B</div>
+      <div class="col head">C</div><div class="col head">D</div><div class="col head">E</div>
+      <div class="col label">centre</div><div class="col">2021</div>
+      <div class="col">2020</div><div class="col">—</div><div class="col">—</div>
     </div>
-    <p class="quote">Décision de gouvernance : le registre contient le champion <em>mesuré</em>.
-      Le pipeline refuse de promouvoir un modèle qui n'apprend rien.</p>
-  </section>
-
-  <!-- 9 -->
-  <section class="slide">
-    <h2>Alors, où est la valeur ? Dans l'incertitude.</h2>
-    <p class="lead">Prévoir la valeur n'apporte rien. Savoir <strong>si une valeur est dans la norme</strong>
-      est une question que la persistance ne tranche pas.</p>
-    <div class="grid g3" style="margin-top:1.2rem">
-      <div class="card"><p class="kpi-label">Couverture annoncée 95 %</p><p class="kpi teal">95,1 %</p><p>mesurée hors échantillon</p></div>
-      <div class="card"><p class="kpi-label">Couverture annoncée 80 %</p><p class="kpi amber">87,6 %</p><p>sur-couverture assumée</p></div>
-      <div class="card"><p class="kpi-label">Centres atypiques</p><p class="kpi rose">11 / 225</p><p>soit 4,9 % (5 % attendus)</p></div>
+  </div>
+  <div class="drift-col">
+    <p class="drift-title">Fichier 2023</p>
+    <div class="sheet bad">feuille <b>5</b> <span class="rename">renommée</span></div>
+    <div class="cols">
+      <div class="col head">A</div><div class="col head">B</div>
+      <div class="col head">C</div><div class="col head">D</div><div class="col head">E</div>
+      <div class="col label">centre</div><div class="col">—</div>
+      <div class="col shift">2023</div><div class="col">2022</div><div class="col">2021</div>
     </div>
-    <p class="muted" style="margin-top:1rem">Prédiction conforme : scores hors-pli, normalisés par la taille
-      du centre, avec correction de petit échantillon. L'année de test ne sert qu'à mesurer.</p>
-  </section>
-
-  <!-- 10 -->
-  <section class="slide">
-    <h2>Ce que ça donne concrètement</h2>
-    <table>
-      <thead><tr><th>Centre</th><th>Catégorie</th><th class="num">Observé</th><th class="num">Attendu</th><th class="num">Écart</th></tr></thead>
-      <tbody>
-        <tr><td>Midar</td><td>Motocyclettes</td><td class="num">192</td><td class="num">82</td><td class="num rose">+134 %</td></tr>
-        <tr><td>Benghrir</td><td>Voitures de tourisme</td><td class="num">—</td><td class="num">—</td><td class="num">hors bande</td></tr>
-      </tbody>
-    </table>
-    <p style="margin-top:1.1rem">Deux lectures possibles, toutes deux utiles : <strong>erreur de saisie</strong>
-      dans la publication, ou <strong>choc local réel</strong>.</p>
-    <p class="quote">Le système ne tranche pas — il pose la question. C'est exactement ce qu'un tableur ne fait pas.</p>
-  </section>
-
-  <!-- 11 -->
-  <section class="slide">
-    <h2>Le produit livré</h2>
-    <div class="grid g2">
-      <div class="card">
-        <h3 class="accent">Interface responsive</h3>
-        <p>Mobile-first, servie par la même application que l'API. Tendances observées,
-          projection, explorateur centre × catégorie avec intervalle, centres atypiques.</p>
-      </div>
-      <div class="card">
-        <h3 class="teal">API de service</h3>
-        <p>Champion chargé depuis le registre MLflow par alias. Repli explicite et visible
-          sur la persistance si le registre est indisponible.</p>
-      </div>
-    </div>
-    <pre style="margin-top:1rem"><span class="cmt">$ curl localhost:8000/health</span>
-{"status":"ok","model_source":"registry","model_version":"3"}</pre>
-    <p class="muted" style="margin-top:.8rem">Le badge affiche la version réellement servie :
-      l'interface prouve que le modèle vient du registre, pas du code.</p>
-  </section>
-
-  <!-- 12 -->
-  <section class="slide">
-    <h2>Reproductibilité : la preuve, pas la promesse</h2>
-    <pre><span class="cmt"># environnement et données</span>
-uv sync --all-groups      <span class="cmt"># Python 3.11 épinglé + uv.lock</span>
-dvc pull                  <span class="cmt"># données depuis le remote local</span>
-dvc repro                 <span class="cmt"># ingest → clean → validate → eda → train</span>
-
-<span class="cmt"># gate d'intégration continue locale</span>
-make ci                   <span class="cmt"># ruff · mypy · 81 tests · fraîcheur DVC · build Docker</span></pre>
-    <ul style="margin-top:1rem">
-      <li><strong>Test anti-« training-serving skew »</strong> : les variables d'inférence doivent être
-        <em>strictement identiques</em> à celles de l'entraînement. Verrouillé par un test.</li>
-      <li><strong>DAG rejoué après migration PostgreSQL</strong> : <span class="teal">state = success</span>.</li>
-    </ul>
-  </section>
-
-  <!-- 13 -->
-  <section class="slide">
-    <h2>Limites — énoncées, pas dissimulées</h2>
-    <ul>
-      <li><strong>225 observations</strong> d'apprentissage et de test. Conclusion robuste, intervalles approximatifs.</li>
-      <li><strong>Une seule année de test</strong> : pas de mesure de stabilité inter-annuelle.</li>
-      <li><strong>Révision des données sources non corrigée</strong> : le parc 2021 vaut 4,91 M dans le fichier
-        2021 et 4,06 M dans le fichier 2022. Documenté, pas lissé.</li>
-      <li><strong>Pas de montée en charge</strong> : un conteneur API, pas de réplication.</li>
-      <li><strong>75 centres ≠ 75 provinces</strong> : Casa Nord/Est/Sud/Bernoussi sont des centres d'immatriculation.</li>
-    </ul>
-  </section>
-
-  <!-- 14 -->
-  <section class="slide">
-    <h2>Conclusion</h2>
-    <p class="lead">Un pipeline MLOps complet et vérifiable sur des données publiques marocaines réelles —
-      de l'API CKAN jusqu'à l'interface, en passant par un registre de modèles.</p>
-    <p class="lead" style="margin-top:1rem">Son résultat le plus intéressant est <strong>négatif et assumé</strong> :
-      sur des séries annuelles lisses et un historique court, la persistance est un concurrent redoutable.</p>
-    <p class="quote">Plutôt que de forcer un modèle à gagner, le système le constate, l'enregistre comme
-      champion, et déplace la valeur vers ce qu'un modèle apporte réellement : des intervalles à
-      garantie de couverture, et la détection de ce qui sort de la norme.</p>
-    <hr class="rule">
-    <p class="lead muted">Merci — questions bienvenues.</p>
-  </section>
-
+  </div>
+</div>
+<div class="drift-fix">
+  <span class="pill">résolution par alias</span>
+  <span class="pill">détection de la ligne d'en-tête</span>
+  <span class="pill">jamais de position codée en dur</span>
 </div>
 
-<footer>
-  <span id="counter">1 / 14</span>
-  <div class="nav">
-    <button id="prev" aria-label="Diapositive précédente">←</button>
-    <button id="next" aria-label="Diapositive suivante">→</button>
+  <p class="cap">Contrôle qui prouve la justesse de lecture : <b>somme des centres + service central = total déclaré</b> → 380 / 478 / 559.</p>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Architecture</p>
+  <h2>Un artefact, quatre services</h2>
+
+<div class="arch2">
+  <div class="flowmap">
+    <div class="layer">
+      <span class="lbl">source</span>
+      <div class="bx src"><b>data.gov.ma</b><span>API CKAN · classeurs XLSX annuels</span></div>
+    </div>
+    <div class="down"></div>
+    <div class="layer">
+      <span class="lbl">orchestration</span>
+      <div class="bx dag"><b>Airflow</b><span>DAG mensuel · LocalExecutor</span></div>
+    </div>
+    <div class="down"></div>
+    <div class="chain"><span class="stg">ingest</span><span class="arrow">→</span><span class="stg">clean</span><span class="arrow">→</span><span class="stg">validate</span><span class="arrow">→</span><span class="stg">features</span><span class="arrow">→</span><span class="stg">train</span></div>
+    <div class="down"></div>
+    <div class="layer">
+      <span class="lbl">registre</span>
+      <div class="bx reg"><b>MLflow</b><span>alias <code>champion</code> · version servie</span></div>
+    </div>
+    <div class="down"></div>
+    <div class="layer">
+      <span class="lbl">service</span>
+      <div class="bx api"><b>FastAPI</b><span>/predict · intervalles</span><i class="arrow">→</i><b class="bx ui">Interface</b>
+      </div>
+    </div>
   </div>
-</footer>
 
+  <aside class="pillars">
+    <p class="pillars-title">Trois piliers</p>
+    <div class="pillar"><b>DVC</b><span>possède les données et le pipeline · <code>dvc repro</code></span></div>
+    <div class="pillar"><b>Git</b><span>possède le code et les rapports · diff lisible</span></div>
+    <div class="pillar"><b>Docker Compose</b><span>quatre services : postgres · mlflow · airflow · api</span></div>
+    <p class="pillars-note">Airflow dit <em>quand</em>. DVC dit <em>si c'est reproductible</em>.
+      Mêmes modules Python des deux côtés : une implémentation, deux modes d'exécution.</p>
+  </aside>
+</div>
+
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Résultats · test 2023</p>
+  <h2>La persistance gagne</h2>
+  <div class="split">
+    <div>
+      <svg viewBox="0 0 760 330" role="img" aria-label="Comparaison WMAPE des modèles"><rect x="150" y="51.7" width="293.0" height="42.0" rx="4" fill="#2dd4bf"/><text x="140" y="76.7" text-anchor="end" class="ax-strong">Persistance</text><text x="451.0" y="76.7" class="ax-strong">10.36 %</text><rect x="150" y="145.0" width="303.2" height="42.0" rx="4" fill="#475569"/><text x="140" y="170.0" text-anchor="end" class="ax-strong">LightGBM (ratio)</text><text x="461.2" y="170.0" class="ax-strong">10.72 %</text><rect x="150" y="238.3" width="473.0" height="42.0" rx="4" fill="#475569"/><text x="140" y="263.3" text-anchor="end" class="ax-strong">Ridge (ratio)</text><text x="631.0" y="263.3" class="ax-strong">16.73 %</text><line x1="443.0" y1="18" x2="443.0" y2="306" stroke="#f43f5e" stroke-width="1.5" stroke-dasharray="4 3"/><text x="443.0" y="14" text-anchor="middle" class="ax-bad">à battre : 10.36 %</text></svg>
+      <p class="cap">WMAPE : part du volume total mal prédite. La barre teal est le champion retenu.</p>
+    </div>
+    <div class="reading">
+      <p class="reading-title">Comment lire</p>
+      <p>Le WMAPE mesure la <b>part du volume total mal prédite</b> : 10 % signifie que sur
+         209 000 immatriculations, environ 21 000 sont mal placées.</p>
+      <p>Le meilleur modèle appris (LightGBM) est à <b>10.72 %</b>, soit
+         <b class="rose">+0.36 point</b> de moins bien que reconduire l'an dernier.</p>
+      <p class="muted">Deux cibles testées, trois familles de modèles : même verdict.</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Mais tout n'est pas si simple</p>
+  <h2>Meilleur sur le centre typique,<br>moins bon en agrégé</h2>
+  <div class="split">
+    <div><svg viewBox="0 0 720 380" role="img" aria-label="WMAPE global contre WMAPE du centre médian"><line x1="54" y1="346.0" x2="704" y2="346.0" stroke="rgba(148,163,184,.14)"/><text x="46" y="350.0" text-anchor="end" class="ax">0 %</text><line x1="54" y1="266.0" x2="704" y2="266.0" stroke="rgba(148,163,184,.14)"/><text x="46" y="270.0" text-anchor="end" class="ax">5 %</text><line x1="54" y1="186.0" x2="704" y2="186.0" stroke="rgba(148,163,184,.14)"/><text x="46" y="190.0" text-anchor="end" class="ax">10 %</text><line x1="54" y1="106.0" x2="704" y2="106.0" stroke="rgba(148,163,184,.14)"/><text x="46" y="110.0" text-anchor="end" class="ax">15 %</text><line x1="54" y1="26.0" x2="704" y2="26.0" stroke="rgba(148,163,184,.14)"/><text x="46" y="30.0" text-anchor="end" class="ax">20 %</text><rect x="142.5" y="180.2" width="66.0" height="165.8" rx="4" fill="#64748b"/><text x="175.5" y="173.2" text-anchor="middle" class="ax-strong">10.4</text><rect x="216.5" y="76.4" width="66.0" height="269.6" rx="4" fill="#38bdf8"/><text x="249.5" y="69.4" text-anchor="middle" class="ax-strong">16.8</text><text x="216.5" y="366" text-anchor="middle" class="ax-strong">Persistance</text><rect x="467.5" y="174.4" width="66.0" height="171.6" rx="4" fill="#64748b"/><text x="500.5" y="167.4" text-anchor="middle" class="ax-strong">10.7</text><rect x="541.5" y="113.5" width="66.0" height="232.5" rx="4" fill="#38bdf8"/><text x="574.5" y="106.5" text-anchor="middle" class="ax-strong">14.5</text><text x="541.5" y="366" text-anchor="middle" class="ax-strong">LightGBM (ratio)</text></svg><div class="legend"><span><i style="background:#64748b"></i>WMAPE global</span><span><i style="background:#38bdf8"></i>WMAPE du centre médian</span></div></div>
+    <div class="reading">
+      <p class="reading-title">Le paradoxe</p>
+      <p><b>53 %</b> des 75 centres sont
+         <b>mieux prédits</b> par LightGBM, et son WMAPE médian est meilleur de
+         <b>2.3 point</b>.</p>
+      <p>Mais l'agrégat est <b>dominé par Casablanca</b> et Rabat : y perdre quelques points
+         suffit à perdre la comparaison globale.</p>
+      <p class="muted">Toute la question est de savoir pour qui on prévoit.</p>
+    </div>
+  </div>
+  <p class="cap">Le WMAPE agrégé est dominé par Casablanca ; le centre médian raconte une autre histoire.</p>
+</section>
+
+<section class="slide statement">
+  <p class="eyebrow">Décision de gouvernance</p>
+  <h2 class="big">Le registre contient<br>le champion <span class="hl">mesuré</span>.</h2>
+  <p class="lead">La persistance est traitée comme un candidat à part entière — enregistrée, versionnée, servie.
+     Le pipeline refuse de promouvoir un modèle qui n'apprend rien.</p>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Là où est la valeur</p>
+  <h2>Prévoir la valeur n'apporte rien.<br>Savoir si elle est normale, oui.</h2>
+  <div class="split">
+    <div>
+      <svg viewBox="0 0 680 240" role="img" aria-label="Écart de couverture"><line x1="172.0" y1="24" x2="172.0" y2="210" stroke="rgba(148,163,184,.12)"/><line x1="267.0" y1="24" x2="267.0" y2="210" stroke="rgba(148,163,184,.12)"/><line x1="457.0" y1="24" x2="457.0" y2="210" stroke="rgba(148,163,184,.12)"/><line x1="552.0" y1="24" x2="552.0" y2="210" stroke="rgba(148,163,184,.12)"/><line x1="362.0" y1="20" x2="362.0" y2="210" stroke="rgba(148,163,184,.45)" stroke-width="1.5"/><text x="362.0" y="16" text-anchor="middle" class="ax">calibré exactement</text><rect x="362.0" y="57.0" width="118.8" height="37.8" rx="4" fill="#fbbf24" opacity=".92"/><text x="158" y="79.9" text-anchor="end" class="ax-strong">niveau annoncé 80 %</text><text x="494.8" y="79.9" text-anchor="start" class="ax-strong">87.6 % mesuré  (+7.6 pt)</text><rect x="362.0" y="147.0" width="2.0" height="37.8" rx="4" fill="#2dd4bf" opacity=".92"/><text x="158" y="169.9" text-anchor="end" class="ax-strong">niveau annoncé 95 %</text><text x="377.6" y="169.9" text-anchor="start" class="ax-strong">95.1 % mesuré  (+0.1 pt)</text><text x="172" y="232" class="ax">écart en points de pourcentage · couverture mesurée hors échantillon</text></svg>
+      <p class="cap">Intervalles par prédiction conforme, scores hors-pli, normalisés par la taille du centre.
+        L'année de test ne sert qu'à mesurer.</p>
+    </div>
+    <ul class="facts">
+      <li><b>11 / 225</b><span>centres hors bande à 95 % (4.9 %, 5 % attendus)</span></li>
+      <li><b>±52 %</b><span>demi-largeur de l'intervalle 95 %, proportionnée au centre</span></li>
+    </ul>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Ce que ça donne</p>
+  <h2>Centres atypiques détectés</h2>
+  <svg viewBox="0 0 800 370" role="img" aria-label="Écart des centres atypiques"><line x1="447.0" y1="14" x2="447.0" y2="348" stroke="rgba(148,163,184,.3)"/><line x1="447.0" y1="37.9" x2="744.0" y2="37.9" stroke="#2dd4bf" stroke-width="2.5"/><circle cx="744.0" cy="37.9" r="5" fill="#2dd4bf"/><text x="140" y="41.9" text-anchor="end" class="ax">Midar</text><text x="754.0" y="41.9" text-anchor="start" class="ax-strong">+134 %</text><line x1="447.0" y1="85.6" x2="612.5" y2="85.6" stroke="#2dd4bf" stroke-width="2.5"/><circle cx="612.5" cy="85.6" r="5" fill="#2dd4bf"/><text x="140" y="89.6" text-anchor="end" class="ax">Benghrir</text><text x="622.5" y="89.6" text-anchor="start" class="ax-strong">+75 %</text><line x1="447.0" y1="133.3" x2="609.1" y2="133.3" stroke="#2dd4bf" stroke-width="2.5"/><circle cx="609.1" cy="133.3" r="5" fill="#2dd4bf"/><text x="140" y="137.3" text-anchor="end" class="ax">Berkane</text><text x="619.1" y="137.3" text-anchor="start" class="ax-strong">+73 %</text><line x1="447.0" y1="181.0" x2="310.4" y2="181.0" stroke="#f43f5e" stroke-width="2.5"/><circle cx="310.4" cy="181.0" r="5" fill="#f43f5e"/><text x="140" y="185.0" text-anchor="end" class="ax">TATA</text><text x="300.4" y="185.0" text-anchor="end" class="ax-strong">-62 %</text><line x1="447.0" y1="228.7" x2="583.5" y2="228.7" stroke="#2dd4bf" stroke-width="2.5"/><circle cx="583.5" cy="228.7" r="5" fill="#2dd4bf"/><text x="140" y="232.7" text-anchor="end" class="ax">Taroudannt</text><text x="593.5" y="232.7" text-anchor="start" class="ax-strong">+62 %</text><line x1="447.0" y1="276.4" x2="311.1" y2="276.4" stroke="#f43f5e" stroke-width="2.5"/><circle cx="311.1" cy="276.4" r="5" fill="#f43f5e"/><text x="140" y="280.4" text-anchor="end" class="ax">El Kelâa des Sraghna</text><text x="301.1" y="280.4" text-anchor="end" class="ax-strong">-61 %</text><line x1="447.0" y1="324.1" x2="582.3" y2="324.1" stroke="#2dd4bf" stroke-width="2.5"/><circle cx="582.3" cy="324.1" r="5" fill="#2dd4bf"/><text x="140" y="328.1" text-anchor="end" class="ax">Azrou</text><text x="592.3" y="328.1" text-anchor="start" class="ax-strong">+61 %</text></svg>
+  <div class="legend"><span><i style="background:#2dd4bf"></i>au-dessus de l'attendu</span><span><i style="background:#f43f5e"></i>en-dessous de l'attendu</span></div>
+  <p class="cap">Deux lectures possibles, toutes deux utiles : erreur de saisie dans la publication, ou choc local réel.
+     Le système ne tranche pas — il pose la question.</p>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Reproductibilité</p>
+  <h2>La preuve, pas la promesse</h2>
+  <div class="split">
+    <pre><span class="c"># reconstruire</span>
+uv sync --all-groups
+dvc pull
+dvc repro
+
+<span class="c"># gate unique</span>
+make ci</pre>
+    <ul class="facts">
+      <li><b>81</b><span>tests, dont l'égalité stricte entraînement / inférence</span></li>
+      <li><b>4 / 4</b><span>services sains · DAG <span class="ok">state=success</span></span></li>
+      <li><b>0</b><span>écart entre le rapport et le modèle : le support est généré depuis les artefacts</span></li>
+    </ul>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">Limites, énoncées</p>
+  <h2>Ce que le projet ne fait pas</h2>
+  <div class="cols3">
+    <div class="card"><b>225 observations</b><span>Conclusion robuste, intervalles approximatifs.</span></div>
+    <div class="card"><b>Une seule année de test</b><span>Pas de mesure de stabilité inter-annuelle.</span></div>
+    <div class="card"><b>Pas de montée en charge</b><span>Un conteneur API, pas de réplication.</span></div>
+  </div>
+  <p class="cap">Révision des données sources non corrigée : le parc 2021 vaut 4,91 M dans le fichier 2021 et 4,06 M dans celui de 2022. Documenté, pas lissé.</p>
+</section>
+
+<section class="slide title end">
+  <h2 class="big">Moins un concours de performance<br>qu'un ensemble de <span class="hl">garde-fous</span>.</h2>
+  <p class="lead">Merci — questions bienvenues.</p>
+</section></main>
+<nav class="nav">
+  <button id="prev" aria-label="Précédent">←</button>
+  <span id="count">1 / 12</span>
+  <button id="next" aria-label="Suivant">→</button>
+</nav>
 <script>
-  const slides = [...document.querySelectorAll('.slide')];
-  const counter = document.getElementById('counter');
-  const progress = document.getElementById('progress');
-  let index = 0;
-
-  function show(next) {
-    index = Math.max(0, Math.min(slides.length - 1, next));
-    slides.forEach((slide, position) => slide.classList.toggle('active', position === index));
-    counter.textContent = `${index + 1} / ${slides.length}`;
-    progress.style.width = `${((index + 1) / slides.length) * 100}%`;
-  }
-
-  document.getElementById('next').addEventListener('click', () => show(index + 1));
-  document.getElementById('prev').addEventListener('click', () => show(index - 1));
-
-  document.addEventListener('keydown', (event) => {
-    if (['ArrowRight', 'PageDown', ' ', 'Enter'].includes(event.key)) { event.preventDefault(); show(index + 1); }
-    if (['ArrowLeft', 'PageUp', 'Backspace'].includes(event.key)) { event.preventDefault(); show(index - 1); }
-    if (event.key === 'Home') show(0);
-    if (event.key === 'End') show(slides.length - 1);
-  });
-
-  show(0);
+const slides=[...document.querySelectorAll('.slide')];let i=0;
+const bar=document.getElementById('bar'),count=document.getElementById('count');
+function show(n){i=Math.max(0,Math.min(slides.length-1,n));
+ slides.forEach((s,k)=>s.classList.toggle('on',k===i));
+ count.textContent=(i+1)+' / '+slides.length;
+ bar.style.width=((i+1)/slides.length*100)+'%';
+ slides[i].scrollTop=0;
+ history.replaceState(null,'','#'+(i+1));}
+const start=parseInt(location.hash.replace('#',''),10);
+addEventListener('hashchange',()=>{const n=parseInt(location.hash.replace('#',''),10);
+ if(!Number.isNaN(n)&&n-1!==i)show(n-1);});
+document.getElementById('next').onclick=()=>show(i+1);
+document.getElementById('prev').onclick=()=>show(i-1);
+addEventListener('keydown',e=>{
+ if(['ArrowRight','ArrowDown','PageDown',' ','Enter'].includes(e.key)){e.preventDefault();show(i+1);}
+ if(['ArrowLeft','ArrowUp','PageUp','Backspace'].includes(e.key)){e.preventDefault();show(i-1);}
+ if(e.key==='Home')show(0); if(e.key==='End')show(slides.length-1);});
+show(Number.isNaN(start) ? 0 : start - 1);
 </script>
 </body>
 </html>

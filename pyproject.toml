@@ -50,6 +50,11 @@ src = ["src", "tests"]
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B", "SIM"]
 
+[tool.ruff.lint.per-file-ignores]
+# Le generateur de support contient de longs litteraux HTML/CSS/JS : la limite de
+# ligne n'a pas de sens a l'interieur d'un gabarit.
+"tools/*" = ["E501"]
+
 [tool.mypy]
 python_version = "3.11"
 files = ["src"]
