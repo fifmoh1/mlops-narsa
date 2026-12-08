@@ -177,7 +177,8 @@ def model_info() -> dict[str, Any]:
         or report.get("baselines", {}).get("baseline_persistence", {}).get("wmape"),
         "median_relative_error_pct": calibration.get("median_relative_error_pct"),
         "coverage": calibration.get("empirical_coverage"),
-        "calibration_n": calibration.get("n"),
+        "calibration_n": calibration.get("n_calibration") or calibration.get("n"),
+        "calibration_source": calibration.get("calibration_source"),
         "method": calibration.get("method"),
     }
 
@@ -203,9 +204,11 @@ def _forecast_frame(year: int) -> pd.DataFrame:
 
     frame["prediction"] = np.clip(frame["registrations_lag1"].to_numpy() * ratio, 0, None)
     intervals = _state["calibration"].get("intervals", {})
+    reference = frame["registrations_lag1"].abs().clip(lower=1)
     for level, bounds in intervals.items():
-        frame[f"low_{level}"] = np.clip(frame["prediction"] * (1 + bounds["low"]), 0, None)
-        frame[f"high_{level}"] = frame["prediction"] * (1 + bounds["high"])
+        half_width = float(bounds.get("half_width_ratio", 0.5)) * reference
+        frame[f"low_{level}"] = np.clip(frame["prediction"] - half_width, 0, None)
+        frame[f"high_{level}"] = frame["prediction"] + half_width
     return frame
 
 
@@ -273,13 +276,20 @@ def series() -> dict[str, Any]:
     }
 
 
+def _evaluated_count() -> int | None:
+    """Nombre d'observations sur lesquelles la calibration a ete mesuree."""
+    calibration = _state.get("calibration", {})
+    value = calibration.get("n_calibration") or calibration.get("n")
+    return int(value) if value is not None else None
+
+
 @app.get("/api/anomalies")
 def anomalies(limit: int = 50) -> dict[str, Any]:
     """Centres dont la valeur observee sort de l'intervalle calibre (annee de test)."""
     items = _state.get("anomalies", [])
     return {
         "count": len(items),
-        "evaluated": _state.get("calibration", {}).get("n"),
+        "evaluated": _evaluated_count(),
         "items": items[:limit],
     }
 

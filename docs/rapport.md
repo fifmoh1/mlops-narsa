@@ -117,8 +117,17 @@ validation, et aucune information de l'année de test n'est utilisée.
 
 ### 3.4 Intervalles et détection d'anomalies
 
-Les intervalles sont **empiriques** : quantiles de l'erreur relative observée sur l'année
-de test, sans hypothèse de normalité. La couverture est **mesurée**, pas supposée.
+Les intervalles reposent sur la **prédiction conforme** (ADR 0008) :
+
+- scores calculés **hors-pli** sur l'année d'apprentissage (`GroupKFold` par région) :
+  aucune observation ne sert à la fois à entraîner et à calibrer ;
+- score **normalisé par la taille du centre** (`|observé − prédit| / référence`), ce qui
+  produit des intervalles proportionnés à l'ordre de grandeur ;
+- quantile avec **correction de petit échantillon** de Vovk : `ceil((n+1)·niveau)/n` ;
+- l'année de test ne sert **qu'à mesurer** la couverture, jamais à la régler.
+
+La garantie de couverture est donc finie (hypothèse d'échangeabilité seule), et la
+couverture affichée est une mesure hors échantillon.
 
 ---
 
@@ -168,8 +177,8 @@ les autres.
 
 | Apport | Mesure |
 |---|---|
-| **Intervalles calibrés** | couverture 80 % → **79,6 %** ; 95 % → **94,7 %** |
-| **Détection d'anomalies** | **12** centres hors bande sur 225 observations (**5,3 %**, proche des 5 % attendus) |
+| **Intervalles conformes** | couverture 80 % → **87,6 %** ; 95 % → **95,1 %** (mesurée hors échantillon) |
+| **Détection d'anomalies** | **11** centres hors bande sur 225 observations (**4,9 %**, contre 5 % attendus) |
 | **Erreur médiane relative** | −10,8 % (drift systématique quantifié) |
 
 Les anomalies détectées sont exploitables telles quelles : par exemple Midar
@@ -263,8 +272,8 @@ Son résultat le plus intéressant est **négatif et assumé** : sur des séries
 lisses et avec un historique court, la persistance est un concurrent difficile à battre.
 Plutôt que de forcer un modèle à « gagner » artificiellement, le système le constate,
 l'enregistre comme champion, et **déplace la valeur ajoutée vers ce qu'un modèle apporte
-réellement** : des intervalles calibrés (couverture 94,7 % mesurée) et une détection
-d'anomalies exploitable.
+réellement** : des intervalles à garantie de couverture (95,1 % mesurée hors échantillon) et
+une détection d'anomalies exploitable.
 
 C'est, à notre sens, la démonstration la plus honnête de ce que doit être une pratique
 MLOps : moins un concours de performance qu'un ensemble de garde-fous qui empêchent de

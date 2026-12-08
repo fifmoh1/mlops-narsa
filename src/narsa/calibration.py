@@ -110,10 +110,12 @@ def detect_anomalies(
 ) -> pd.DataFrame:
     """Signale les observations hors de l'intervalle calibre."""
     frame = test[["center", "center_key", "region", "category", "year"]].copy()
+    frame["reference"] = test["registrations_lag1"].to_numpy(dtype="float64")
     frame["observed"] = test[target].to_numpy(dtype="float64")
     frame["prediction"] = np.asarray(prediction, dtype="float64")
-    frame["low"] = frame["prediction"] * (1 + interval["low"])
-    frame["high"] = frame["prediction"] * (1 + interval["high"])
+    half_width = float(interval["half_width_ratio"]) * frame["reference"].abs().clip(lower=1)
+    frame["low"] = (frame["prediction"] - half_width).clip(lower=0)
+    frame["high"] = frame["prediction"] + half_width
     frame["deviation_pct"] = np.where(
         frame["prediction"] > 0,
         100 * (frame["observed"] - frame["prediction"]) / frame["prediction"],
@@ -121,7 +123,7 @@ def detect_anomalies(
     )
 
     outside = (frame["observed"] < frame["low"]) | (frame["observed"] > frame["high"])
-    anomalies = frame[outside].copy()
+    anomalies = frame[outside].drop(columns=["reference"]).copy()
     anomalies["direction"] = np.where(
         anomalies["observed"] > anomalies["prediction"], "above", "below"
     )
@@ -142,10 +144,63 @@ def load_calibration(path: Path | None = None) -> dict[str, Any]:
     if not source.exists():
         logger.warning("calibration absente (%s) : bornes par defaut appliquees", source)
         return {
-            "intervals": {"80": {"low": -0.30, "high": 0.30}, "95": {"low": -0.50, "high": 0.50}},
+            "intervals": {"80": {"half_width_ratio": 0.30}, "95": {"half_width_ratio": 0.50}},
             "empirical_coverage": {},
             "n": 0,
             "model_name": None,
             "method": "bornes par defaut (calibration non disponible)",
         }
     return json.loads(source.read_text())
+
+
+# ---------------------------------------------------------------------------
+# Conformal prediction (split / cross-conformal)
+# ---------------------------------------------------------------------------
+def normalized_scores(
+    truth: np.ndarray, prediction: np.ndarray, reference: np.ndarray
+) -> np.ndarray:
+    """Scores conformes normalises : |erreur| / echelle du centre.
+
+    La normalisation par la taille du centre produit des intervalles **proportionnels**
+    a l'ordre de grandeur : etroit sur un petit centre, large sur Casablanca. Un score
+    absolu donnerait la meme largeur partout, ce qui serait absurde ici.
+    """
+    scale = np.where(np.abs(reference) > 0, np.abs(reference), 1.0)
+    return (
+        np.abs(np.asarray(truth, dtype="float64") - np.asarray(prediction, dtype="float64")) / scale
+    )
+
+
+def conformal_quantile(scores: np.ndarray, level: float) -> float:
+    """Quantile conforme avec correction de petit echantillon.
+
+    On prend le quantile d'ordre ``ceil((n+1) * level) / n`` (Vovk et al.), et non le
+    quantile empirique brut : c'est ce qui donne la garantie de couverture finie.
+    """
+    values = np.sort(np.asarray(scores, dtype="float64"))
+    n = len(values)
+    if n == 0:
+        raise ValueError("aucun score de calibration")
+    rank = int(np.ceil((n + 1) * level))
+    rank = min(max(rank, 1), n)
+    return float(values[rank - 1])
+
+
+def conformal_intervals(
+    prediction: np.ndarray,
+    reference: np.ndarray,
+    scores: np.ndarray,
+    level: float,
+) -> tuple[np.ndarray, np.ndarray]:
+    """Intervalles conformes normalises autour de la prediction."""
+    quantile = conformal_quantile(scores, level)
+    scale = np.where(np.abs(reference) > 0, np.abs(reference), 1.0)
+    half_width = quantile * scale
+    prediction = np.asarray(prediction, dtype="float64")
+    return np.clip(prediction - half_width, 0, None), prediction + half_width
+
+
+def evaluate_coverage(truth: np.ndarray, low: np.ndarray, high: np.ndarray) -> float:
+    """Couverture empirique d'un intervalle."""
+    truth = np.asarray(truth, dtype="float64")
+    return float(((truth >= low) & (truth <= high)).mean())

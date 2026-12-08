@@ -144,5 +144,5 @@ stages:
       size: 7505
     - path: src/narsa/train.py
       hash: md5
-      md5: 434c567d3ed5c7613bbaaaa3edfd0e6d
-      size: 18911
+      md5: 88d49b849808b8555e5ce7eaf9a6fccc
+      size: 22957

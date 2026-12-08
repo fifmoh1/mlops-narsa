@@ -1,35 +1,20 @@
 {
   "model_name": "persistence_ratio",
   "target": "registrations",
-  "n": 225,
-  "median_relative_error_pct": -10.76,
+  "n_calibration": 225,
+  "calibration_source": "scores hors-pli sur l'annee d'apprentissage (cross-conformal)",
+  "method": "conformal normalise par la taille du centre : score = |observe - predit| / reference, quantile avec correction finie ceil((n+1)*niveau)/n. L'annee de test ne sert qu'a mesurer la couverture.",
   "intervals": {
     "80": {
-      "low": -0.3098,
-      "high": 0.2245
+      "half_width_ratio": 0.3889
     },
     "95": {
-      "low": -0.4222,
-      "high": 0.5553
+      "half_width_ratio": 0.5152
     }
   },
   "empirical_coverage": {
-    "80": 0.796,
-    "95": 0.947
+    "80": 0.876,
+    "95": 0.951
   },
-  "per_category_95": {
-    "motocyclettes": {
-      "low": -0.4567,
-      "high": 0.7346
-    },
-    "vehicules_utilitaires": {
-      "low": -0.4233,
-      "high": 0.0929
-    },
-    "voitures_tourisme": {
-      "low": -0.3332,
-      "high": 0.267
-    }
-  },
-  "method": "quantiles empiriques de l'erreur relative (observee - predite) / valeur de reference, estimes sur l'annee de test. Aucune hypothese de normalite."
+  "median_relative_error_pct": -10.76
 }

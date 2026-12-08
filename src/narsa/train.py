@@ -46,7 +46,13 @@ from sklearn.model_selection import GroupKFold
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
 
-from narsa.calibration import calibrate, detect_anomalies, write_calibration
+from narsa.calibration import (
+    conformal_intervals,
+    detect_anomalies,
+    evaluate_coverage,
+    normalized_scores,
+    write_calibration,
+)
 from narsa.config import DATA_CURATED, PROJECT_ROOT, RANDOM_STATE, mlflow_tracking_uri
 from narsa.evaluate import BASELINES, center_level_comparison, error_breakdown, regression_metrics
 from narsa.features import TARGET, build_features, design_matrix, split_by_year
@@ -209,6 +215,49 @@ def select_alpha_and_lambda(
 # ---------------------------------------------------------------------------
 # Evaluation
 # ---------------------------------------------------------------------------
+def out_of_fold_scores(
+    train: pd.DataFrame,
+    alpha: float,
+    lam: float,
+    n_splits: int = 4,
+) -> tuple[np.ndarray, int]:
+    """Scores conformes calcules hors-pli (cross-conformal).
+
+    Chaque observation de l'annee d'apprentissage est predite par un modele qui ne l'a
+    pas vue (folds groupes par region). Les scores obtenus servent a calibrer les
+    intervalles : ils ne proviennent donc **jamais** de l'annee de test, ce qui evite la
+    couverture optimiste obtenue en calibrant et evaluant sur les memes donnees.
+    """
+    groups = train["region"].to_numpy()
+    splitter = GroupKFold(n_splits=n_splits)
+    scores: list[np.ndarray] = []
+
+    for fold_train_index, fold_valid_index in splitter.split(train, groups=groups):
+        fold_train = train.iloc[fold_train_index]
+        fold_valid = train.iloc[fold_valid_index]
+
+        train_matrix = design_matrix(fold_train)
+        valid_matrix = design_matrix(fold_valid).reindex(
+            columns=train_matrix.columns, fill_value=0.0
+        )
+
+        model = build_ridge(alpha)
+        model.fit(train_matrix, fold_train[RATIO_TARGET].to_numpy())
+
+        ratio_prediction = shrink(model.predict(valid_matrix), lam)
+        levels = fold_valid["registrations_lag1"].to_numpy(dtype="float64")
+        prediction = np.clip(levels * ratio_prediction, 0, None)
+        scores.append(
+            normalized_scores(
+                fold_valid[TARGET].to_numpy(),
+                prediction,
+                fold_valid["registrations_lag1"].to_numpy(),
+            )
+        )
+
+    return np.concatenate(scores), len(train)
+
+
 def evaluate_baselines(train: pd.DataFrame, test: pd.DataFrame) -> dict[str, dict[str, float]]:
     """Evalue toutes les baselines sur l'annee de test."""
     truth = test[TARGET].to_numpy()
@@ -429,19 +478,73 @@ def run(params: dict[str, Any], dry_run: bool = False) -> dict[str, Any]:
             best_baseline_wmape,
         )
 
-    # --- Calibration des intervalles + anomalies sur l'annee de test -----------
-    calibration_report = calibrate(test, best["prediction"], best["name"])
+    # --- Calibration conforme hors-pli + anomalies ------------------------------
+    # Les scores proviennent de l'annee d'apprentissage (folds groupes par region) :
+    # l'annee de test n'est utilisee que pour MESURER la couverture, jamais pour la regler.
+    if champion_is_baseline:
+        # Le champion est la persistance : ses scores sont ceux de la persistance elle-meme.
+        reference = train["registrations_lag1"].to_numpy(dtype="float64")
+        oof_prediction = reference.copy()
+        oof_scores = normalized_scores(train[TARGET].to_numpy(), oof_prediction, reference)
+    else:
+        oof_scores = np.array([1.0])
+        oof_scores, _ = out_of_fold_scores(train, selection["best_alpha"], selection["best_lambda"])
+
+    reference_test = test["registrations_lag1"].to_numpy(dtype="float64")
+    truth_test = test[TARGET].to_numpy(dtype="float64")
+    intervals: dict[str, dict[str, float]] = {}
+    coverage: dict[str, float] = {}
+    for level in (0.80, 0.95):
+        low, high = conformal_intervals(best["prediction"], reference_test, oof_scores, level)
+        key = f"{int(level * 100)}"
+        coverage[key] = round(evaluate_coverage(truth_test, low, high), 3)
+        # Demi-largeur conforme, exprimee en fraction de la valeur de reference :
+        # intervalle = prediction +/- half_width_ratio * valeur_reference.
+        quantile = float(
+            np.median(
+                (high - best["prediction"]) / np.where(reference_test > 0, reference_test, 1.0)
+            )
+        )
+        intervals[key] = {"half_width_ratio": round(quantile, 4)}
+
+    calibration_report = {
+        "model_name": best["name"],
+        "target": TARGET,
+        "n_calibration": int(len(oof_scores)),
+        "calibration_source": "scores hors-pli sur l'annee d'apprentissage (cross-conformal)",
+        "method": (
+            "conformal normalise par la taille du centre : score = |observe - predit| / reference, "
+            "quantile avec correction finie ceil((n+1)*niveau)/n. L'annee de test ne sert qu'a "
+            "mesurer la couverture."
+        ),
+        "intervals": intervals,
+        "empirical_coverage": coverage,
+        "median_relative_error_pct": round(
+            100
+            * float(
+                np.median(
+                    (truth_test - best["prediction"])
+                    / np.where(reference_test > 0, reference_test, 1.0)
+                )
+            ),
+            2,
+        ),
+    }
     anomalies = detect_anomalies(test, best["prediction"], calibration_report["intervals"]["95"])
     write_calibration(calibration_report)
     anomalies.to_csv(PROJECT_ROOT / "reports" / "anomalies_2023.csv", index=False)
+
     report["calibration"] = {
-        "median_relative_error_pct": calibration_report["median_relative_error_pct"],
-        "empirical_coverage": calibration_report["empirical_coverage"],
+        "source": calibration_report["calibration_source"],
+        "n_calibration": calibration_report["n_calibration"],
+        "empirical_coverage": coverage,
         "anomalies_detected": int(len(anomalies)),
         "anomalies_expected_pct": 5.0,
     }
     logger.info(
-        "anomalies detectees (intervalle 95%%) : %d sur %d observations",
+        "conformal hors-pli : couverture 80%%=%.0f%% | 95%%=%.0f%% | anomalies=%d/%d",
+        100 * coverage["80"],
+        100 * coverage["95"],
         len(anomalies),
         len(test),
     )
