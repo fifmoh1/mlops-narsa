@@ -287,6 +287,7 @@ def chart_coverage(calibration: dict, width: int = 680, height: int = 240) -> st
     Representer l'ecart plutot que les deux valeurs sur une echelle 0-100 rend la lecture
     immediate : une barre nulle = intervalle exactement calibre.
     """
+    coverage = calibration["empirical_coverage"]
     rows = [
         ("niveau annoncé 80 %", 80.0, float(coverage["80"]) * 100),
         ("niveau annoncé 95 %", 95.0, float(coverage["95"]) * 100),
@@ -295,6 +296,7 @@ def chart_coverage(calibration: dict, width: int = 680, height: int = 240) -> st
     plot_w = width - margins["l"] - margins["r"]
     limit = max(abs(measured - nominal) for _, nominal, measured in rows) * 1.6
     limit = max(limit, 3.0)
+    coverage = calibration["empirical_coverage"]
     zero = margins["l"] + plot_w / 2
 
     def scale(gap: float) -> float:
