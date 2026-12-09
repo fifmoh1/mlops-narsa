@@ -4,7 +4,7 @@
 **Younes El Bachiri** · **Mohammed Fifani**
 
 Projet MLOps — données ouvertes du Royaume du Maroc
-Version `v1.0.0` · 81 tests · 8 décisions d'architecture documentées
+81 tests · 8 décisions d'architecture documentées
 
 ---
 

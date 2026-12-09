@@ -97,7 +97,7 @@ COVER = """
     <p class="cover-sub">Un pipeline MLOps appliqué aux données ouvertes de data.gov.ma</p>
     <div class="cover-rule"></div>
     <p class="cover-authors">{authors}</p>
-    <p class="cover-meta">Rapport de projet · version v1.0.0</p>
+    <p class="cover-meta">Rapport de projet</p>
   </div>
 </div>
 """
