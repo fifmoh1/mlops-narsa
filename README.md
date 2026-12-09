@@ -133,6 +133,7 @@ registre MLflow (et signale explicitement tout repli sur la persistance).
 | `make ci` | gate CI locale : lint + tests + `dvc repro --check` + build Docker |
 | `make eda` | analyse exploratoire (figures + note de synthèse) |
 | `make soutenance` | régénère le support de soutenance depuis `reports/` |
+| `make figures` | régénère les figures SVG du rapport |
 | `make up` | démarre MLflow + Airflow + API + interface (Docker Compose) |
 | `make down` | arrête la stack |
 
@@ -172,6 +173,7 @@ registre MLflow (et signale explicitement tout repli sur la persistance).
 | [`docs/analyse_exploratoire.md`](reports/analyse_exploratoire.md) | note d'analyse exploratoire (générée) |
 | [`docs/decisions/`](docs/decisions/) | décisions d'architecture (ADR 0001-0006) |
 | [`PLAN_NARSA_MLOps.md`](PLAN_NARSA_MLOps.md) | plan de projet et suivi |
+| [`docs/rapport.md`](docs/rapport.md) | rapport complet illustré (6 figures) — Younes El Bachiri & Mohammed Fifani |
 | [`docs/guide.html`](docs/guide.html) | **guide de lecture** : carte du dépôt, ordre de construction, preuve par livrable, 8 notions à défendre, parcours de lecture |
 | [`docs/soutenance.html`](docs/soutenance.html) | support de soutenance (12 diapositives, autonome, **généré** depuis les artefacts mesurés — `make soutenance`) |
 

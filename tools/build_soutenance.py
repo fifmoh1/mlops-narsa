@@ -124,10 +124,10 @@ PHOTO_CREDIT = "Casablanca · photo MustaSensei · CC BY-SA 4.0 · Wikimedia Com
 
 def photo_context() -> str:
     """Photo de contexte : illustre les trois categories de vehicules etudiees."""
-    return f'''<figure class="photo">
+    return f"""<figure class="photo">
   <img src="data:image/jpeg;base64,{PHOTO_B64}" alt="Circulation à Casablanca : voiture, véhicule utilitaire et motocyclette" />
   <figcaption>{PHOTO_CREDIT}</figcaption>
-</figure>'''
+</figure>"""
 
 
 def svg_plate(text: str = "45128", letter: str = "أ", region: str = "6") -> str:
@@ -561,6 +561,7 @@ def build() -> Path:
     annuelles de la NARSA sur data.gov.ma. L'objectif n'était pas seulement de prédire,
     mais de construire un système qui survive à la publication suivante.</p>
   <div class="badges"><span>81 tests</span><span>8 décisions documentées</span><span>4 services conteneurisés</span></div>
+  <p class="authors">Younes El Bachiri · Mohammed Fifani</p>
   </div>
   {photo_context()}
 </section>""",

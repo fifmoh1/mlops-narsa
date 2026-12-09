@@ -291,3 +291,10 @@ svg .ax{font-size:10px}
 .photo figcaption{position:absolute;left:0;right:0;bottom:0;padding:.5rem .75rem;
   font-size:.63rem;color:#cbd5e1;letter-spacing:.02em;z-index:2}
 @media print{.photo img{filter:none}.photo figcaption{color:#475569}}
+
+/* ---------- auteurs ---------- */
+.authors{margin:1.1rem 0 0;font-size:.86rem;font-weight:600;color:var(--ink2);
+  letter-spacing:.02em}
+.authors::before{content:"";display:block;width:42px;height:2px;margin-bottom:.55rem;
+  background:linear-gradient(90deg,var(--sky),transparent)}
+@media print{.authors{color:#0f172a!important}}
