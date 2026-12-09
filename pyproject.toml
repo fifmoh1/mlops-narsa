@@ -33,6 +33,8 @@ dev = [
     "jupyterlab>=4.2",
     "ipykernel>=6.29",
     "optuna>=3.6",
+    "weasyprint>=70.0",
+    "markdown>=3.11.4",
 ]
 
 [build-system]

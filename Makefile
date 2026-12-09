@@ -2,9 +2,10 @@
 SHELL := /bin/bash
 
 UV      ?= uv
+BREW_LIB ?= /opt/homebrew/lib
 COMPOSE ?= docker compose
 
-.PHONY: help setup env data soutenance figures eda repro train train-dry test lint format ci up down logs mlflow clean
+.PHONY: help setup env data soutenance figures rapport eda repro train train-dry test lint format ci up down logs mlflow clean
 
 help: ## Affiche cette aide
 	@grep -hE '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-12s\033[0m %s\n", $$1, $$2}'
@@ -27,6 +28,9 @@ soutenance: ## Regenere le support de soutenance depuis les artefacts mesures
 
 figures: ## Regenere les figures SVG du rapport
 	$(UV) run python tools/build_rapport_figures.py
+
+rapport: figures ## Regenere le rapport PDF (figures + mise en page A4)
+	DYLD_FALLBACK_LIBRARY_PATH=$(BREW_LIB) $(UV) run python tools/build_rapport_pdf.py
 
 eda: ## Analyse exploratoire (figures + synthese FR dans reports/)
 	$(UV) run python -m narsa.eda

@@ -134,6 +134,7 @@ registre MLflow (et signale explicitement tout repli sur la persistance).
 | `make eda` | analyse exploratoire (figures + note de synthèse) |
 | `make soutenance` | régénère le support de soutenance depuis `reports/` |
 | `make figures` | régénère les figures SVG du rapport |
+| `make rapport` | régénère `docs/rapport.pdf` (figures + mise en page A4) |
 | `make up` | démarre MLflow + Airflow + API + interface (Docker Compose) |
 | `make down` | arrête la stack |
 
@@ -167,13 +168,18 @@ registre MLflow (et signale explicitement tout repli sur la persistance).
 
 ## 8. Documentation
 
+> Le rapport final est `docs/rapport.pdf` (16 pages, A4). Il est regénéré depuis
+> `docs/rapport.md` par `make rapport` ; les figures sont elles-mêmes générées depuis les
+> artefacts du modèle (`reports/`), donc chiffres et graphiques ne peuvent pas diverger.
+
 | Document | Contenu |
 |---|---|
 | [`docs/rapport.md`](docs/rapport.md) | rapport complet : données, méthodologie, résultats, limites |
 | [`docs/analyse_exploratoire.md`](reports/analyse_exploratoire.md) | note d'analyse exploratoire (générée) |
 | [`docs/decisions/`](docs/decisions/) | décisions d'architecture (ADR 0001-0006) |
 | [`PLAN_NARSA_MLOps.md`](PLAN_NARSA_MLOps.md) | plan de projet et suivi |
-| [`docs/rapport.md`](docs/rapport.md) | rapport complet illustré (6 figures) — Younes El Bachiri & Mohammed Fifani |
+| [`docs/rapport.pdf`](docs/rapport.pdf) | **rapport final (PDF, 16 pages)** — Younes El Bachiri & Mohammed Fifani |
+| [`docs/rapport.md`](docs/rapport.md) | source du rapport (6 figures, généré en PDF par `make rapport`) |
 | [`docs/guide.html`](docs/guide.html) | **guide de lecture** : carte du dépôt, ordre de construction, preuve par livrable, 8 notions à défendre, parcours de lecture |
 | [`docs/soutenance.html`](docs/soutenance.html) | support de soutenance (12 diapositives, autonome, **généré** depuis les artefacts mesurés — `make soutenance`) |
 

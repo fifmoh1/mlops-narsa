@@ -1,0 +1,555 @@
+<!DOCTYPE html><html lang='fr'><head><meta charset='utf-8'><title>Rapport — Immatriculations au Maroc (MLOps)</title><style>
+@page {
+  size: A4;
+  margin: 22mm 20mm 20mm 20mm;
+  @top-right { content: string(chapter); font-size: 8pt; color: #94a3b8; }
+  @bottom-center { content: counter(page) " / " counter(pages); font-size: 8pt; color: #64748b; }
+}
+@page :first { margin: 0; @top-right { content: none; } @bottom-center { content: none; } }
+
+* { box-sizing: border-box; }
+body {
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-size: 9.6pt; line-height: 1.55; color: #1e293b; margin: 0;
+  hyphens: auto; text-align: justify;
+}
+h1, h2, h3, h4 { color: #0f172a; text-align: left; hyphens: none; page-break-after: avoid; }
+h2 {
+  string-set: chapter content();
+  font-size: 15pt; margin: 0 0 3mm; padding-bottom: 2mm;
+  border-bottom: 2px solid #0ea5e9; page-break-before: always;
+}
+h2:first-of-type { page-break-before: avoid; }
+h3 { font-size: 11.4pt; margin: 6mm 0 2mm; color: #0369a1; }
+h4 { font-size: 10pt; margin: 4mm 0 1.5mm; }
+p { margin: 0 0 2.6mm; }
+ul, ol { margin: 0 0 2.6mm; padding-left: 5mm; }
+li { margin-bottom: 1mm; }
+a { color: #0369a1; text-decoration: none; }
+strong { color: #0f172a; }
+code {
+  font-family: "SF Mono", Menlo, Consolas, monospace; font-size: 8.4pt;
+  background: #eef4fb; color: #0c4a6e; padding: .4mm 1mm; border-radius: 1mm;
+}
+pre {
+  background: #f8fafc; border: 1px solid #e2e8f0; border-left: 3px solid #0ea5e9;
+  border-radius: 2mm; padding: 3mm 4mm; overflow: hidden;
+  page-break-inside: avoid; margin: 0 0 3mm;
+}
+pre code { background: none; padding: 0; font-size: 8pt; line-height: 1.5; color: #0f172a; }
+
+table {
+  width: 100%; border-collapse: collapse; font-size: 8.6pt; margin: 0 0 4mm;
+  page-break-inside: avoid;
+}
+th {
+  background: #0f172a; color: #fff; text-align: left; padding: 2mm 2.5mm;
+  font-size: 7.6pt; text-transform: uppercase; letter-spacing: .04em;
+}
+td { padding: 1.8mm 2.5mm; border-bottom: 1px solid #e2e8f0; vertical-align: top; text-align: left; }
+tr:nth-child(even) td { background: #f8fafc; }
+
+blockquote {
+  margin: 3mm 0; padding: 2.5mm 4mm; background: #f0f9ff;
+  border-left: 3px solid #0ea5e9; color: #0c4a6e; font-style: italic; page-break-inside: avoid;
+}
+blockquote p { margin: 0; }
+
+img { display: block; max-width: 100%; margin: 4mm auto 2mm; }
+figure { margin: 0 0 4mm; page-break-inside: avoid; }
+figcaption, em:only-child { font-size: 8.2pt; color: #64748b; }
+p > em:only-child { display: block; text-align: center; margin: -1mm 0 4mm; }
+hr { border: none; border-top: 1px solid #e2e8f0; margin: 6mm 0; }
+</style></head><body>
+<div style="height: 297mm; width: 210mm; position: relative;
+            background: #0b1220; color: #fff; padding: 0;">
+  <div style="position:absolute; inset:0;
+              background: linear-gradient(160deg,#16233d 0%,#0b1220 55%,#070d18 100%);"></div>
+  <div style="position:relative; padding: 46mm 22mm 0 22mm;">
+    <p style="font-size:8.5pt; letter-spacing:.18em; text-transform:uppercase;
+              color:#2dd4bf; margin:0 0 10mm;">Projet MLOps · données ouvertes du Royaume du Maroc</p>
+    <h1 style="font-size:30pt; line-height:1.12; margin:0 0 6mm; color:#fff; letter-spacing:-.02em;">
+      Prévoir les<br/>immatriculations<br/>de véhicules au Maroc</h1>
+    <p style="font-size:13pt; color:#7dd3fc; margin:0 0 16mm; font-style:normal;">
+      Un pipeline MLOps appliqué aux données ouvertes de data.gov.ma</p>
+    <div style="width:60mm; height:2px; background:linear-gradient(90deg,#38bdf8,#2dd4bf); margin-bottom:8mm;"></div>
+    <p style="font-size:12pt; font-weight:600; color:#e2e8f0; margin:0 0 2mm;">Younes El Bachiri · Mohammed Fifani</p>
+    <p style="font-size:9pt; color:#94a3b8; margin:0;">Rapport de projet · version v1.0.0</p>
+  </div>
+  <div style="position:absolute; bottom:22mm; left:22mm; right:22mm;
+              font-size:8pt; color:#64748b; border-top:1px solid #1e293b; padding-top:4mm;">
+    NARSA · data.gov.ma · 75 centres d'immatriculation · 2021–2023 · 81 tests · 8 décisions documentées
+  </div>
+</div>
+<h2 id="resume">Résumé</h2>
+<p>La NARSA publie chaque année, sur le portail national <a href="https://data.gov.ma">data.gov.ma</a>,
+des classeurs décrivant le parc automobile marocain, les immatriculations par centre et les
+permis de conduire délivrés. Nous en construisons un <strong>pipeline MLOps complet</strong> : ingestion
+par API, nettoyage de classeurs hétérogènes, validation contractuelle, entraînement évalué
+sans fuite temporelle, registre de modèles, orchestration planifiée, conteneurisation, API
+et interface web responsive.</p>
+<p>Le résultat principal est <strong>négatif et assumé</strong> : aucun modèle appris ne bat la simple
+reconduction de l'année précédente. Plutôt que de forcer un modèle à « gagner », le système
+enregistre la persistance comme championne mesurée et <strong>déplace la valeur ajoutée vers
+l'incertitude</strong> : des intervalles à garantie de couverture (95,1 % mesurés) et la détection
+des centres atypiques.</p>
+<hr />
+<h2 id="sommaire">Sommaire</h2>
+<ol>
+<li><a href="#1-problématique">Problématique</a></li>
+<li><a href="#2-données">Données</a></li>
+<li><a href="#3-méthodologie">Méthodologie</a></li>
+<li><a href="#4-résultats">Résultats</a></li>
+<li><a href="#5-ce-que-le-système-apporte">Ce que le système apporte</a></li>
+<li><a href="#6-architecture-et-reproductibilité">Architecture et reproductibilité</a></li>
+<li><a href="#7-limites">Limites</a></li>
+<li><a href="#8-conclusion">Conclusion</a></li>
+<li><a href="#9-annexes">Annexes</a></li>
+</ol>
+<hr />
+<h2 id="1-problematique">1. Problématique</h2>
+<p>La NARSA publie ses données sous forme de <strong>classeurs Excel annuels</strong>, sans interface de
+programmation : il faut télécharger, décoder et deviner la structure. Deux questions en
+découlent, et la seconde est la plus difficile.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Question</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Métier</strong></td>
+<td>Peut-on anticiper les immatriculations d'un centre, par catégorie de véhicule, pour l'année suivante ?</td>
+</tr>
+<tr>
+<td><strong>Ingénierie</strong></td>
+<td>Peut-on le faire de façon reproductible, sans se casser silencieusement quand le producteur modifie la forme de ses fichiers ?</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>Le vrai livrable est un système qui doute, pas un chiffre.</p>
+</blockquote>
+<hr />
+<h2 id="2-donnees">2. Données</h2>
+<h3 id="21-volumetrie">2.1 Volumétrie</h3>
+<table>
+<thead>
+<tr>
+<th>Table</th>
+<th>Lignes</th>
+<th>Grain</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>panel.parquet</code></td>
+<td>675</td>
+<td>année (3) × centre (75) × catégorie (3)</td>
+</tr>
+<tr>
+<td><code>licenses.parquet</code></td>
+<td>300</td>
+<td>année (2020-2023) × centre (75)</td>
+</tr>
+<tr>
+<td><code>fleet_national.parquet</code></td>
+<td>28</td>
+<td>année × catégorie de parc</td>
+</tr>
+</tbody>
+</table>
+<p><img alt="Immatriculations par catégorie et par année" src="figures/volumes_par_categorie.svg" /></p>
+<p><em>Figure 1 — Volumes observés. Les voitures de tourisme pèsent 65 % du total ; le marché se
+contracte de 4,2 % entre 2022 et 2023.</em></p>
+<h3 id="22-difficultes-reelles-rencontrees">2.2 Difficultés réelles rencontrées</h3>
+<p>Ces difficultés ne sont pas des exercices : elles ont dicté l'architecture.</p>
+<table>
+<thead>
+<tr>
+<th>Problème rencontré</th>
+<th>Traitement</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>En-têtes sur quatre lignes, alternant arabe et français</td>
+<td>Localisation de la ligne utile par motif</td>
+</tr>
+<tr>
+<td>Lignes de régions intercalées entre les centres</td>
+<td>Héritage de la région par contexte de lecture</td>
+</tr>
+<tr>
+<td>La feuille <code>5(1)5(2)</code> devient <code>5</code> en 2023</td>
+<td>Résolution par alias puis préfixe, jamais par position</td>
+</tr>
+<tr>
+<td>La colonne de l'année se décale de B vers C</td>
+<td>Détection depuis la ligne d'en-tête</td>
+</tr>
+<tr>
+<td>Flottants parasites (<code>2950056.333333335</code>), libellés incohérents</td>
+<td>Normalisation (accents, espaces, casse)</td>
+</tr>
+</tbody>
+</table>
+<p>Après normalisation : <strong>75 centres et 12 régions, identiques sur les trois années</strong>, sans
+table de correspondance manuelle.</p>
+<h3 id="23-concentration-geographique">2.3 Concentration géographique</h3>
+<p><img alt="Immatriculations par région en 2023" src="figures/regions_2023.svg" /></p>
+<p><em>Figure 2 — Casablanca-Settat concentre à elle seule 36 % du volume national. Les cinq
+premières régions en représentent 82 %.</em></p>
+<h3 id="24-controles-de-qualite">2.4 Contrôles de qualité</h3>
+<p>Deux niveaux : la <strong>forme</strong> (schemas Pandera : types, domaines, unicité, complétude) et le
+<strong>sens</strong> (contrôles métier).</p>
+<table>
+<thead>
+<tr>
+<th>Contrôle métier</th>
+<th>Résultat</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>somme(centres) + service central = total déclaré</code></td>
+<td>✅ 380 / 478 / 559 selon l'année</td>
+</tr>
+<tr>
+<td><code>parc total = somme des catégories</code></td>
+<td>✅ à l'arrondi près</td>
+</tr>
+<tr>
+<td>Ruptures de série</td>
+<td>⚠️ 2012→2018 (années absentes), 2021→2022 (−12,97 %)</td>
+</tr>
+</tbody>
+</table>
+<p>La rupture 2021→2022 révèle une <strong>révision de définition</strong> entre publications : le parc 2021
+vaut 4,91 M dans le fichier 2021 et 4,06 M dans le fichier 2022. Nous la <strong>documentons sans la
+corriger</strong> — corriger reviendrait à inventer une donnée.</p>
+<hr />
+<h2 id="3-methodologie">3. Méthodologie</h2>
+<h3 id="31-cadre-devaluation">3.1 Cadre d'évaluation</h3>
+<ul>
+<li><strong>Split strictement temporel</strong> : apprentissage 2022, test 2023. Jamais de validation croisée
+  aléatoire, qui reviendrait à entraîner sur le futur.</li>
+<li><strong>Métrique principale : WMAPE</strong> (erreur absolue pondérée par le volume), plus robuste que le
+  MAPE, qui explose sur les petits centres.</li>
+<li><strong>Toute métrique est comparée à une baseline</strong> : une prévision qui ne bat pas la persistance
+  n'apporte rien.</li>
+</ul>
+<h3 id="32-predire-un-ratio-pas-un-niveau">3.2 Prédire un ratio, pas un niveau</h3>
+<p>Avec 225 observations d'apprentissage, prédire le <strong>niveau</strong> échoue. Le modèle prédit donc un
+<strong>ratio de correction</strong> :</p>
+<pre><code>ratio  = y(t) / y(t−1)
+prévision = y(t−1) × (1 + λ · (ratio_modèle − 1))
+</code></pre>
+<p>Un ratio proche de 1 redonne exactement la persistance : le modèle part <em>de</em> la baseline et
+n'apprend qu'un écart. <code>λ = 0</code> ignore le modèle, <code>λ = 1</code> lui fait entièrement confiance.</p>
+<h3 id="33-reglage-sans-fuite">3.3 Réglage sans fuite</h3>
+<p><code>α</code> (régularisation Ridge) et <code>λ</code> sont choisis par <strong>validation croisée groupée par région</strong>
+(<code>GroupKFold</code>) à l'intérieur de l'année d'apprentissage : une région n'est jamais des deux
+côtés, et l'année de test n'est jamais utilisée pour régler.</p>
+<hr />
+<h2 id="4-resultats">4. Résultats</h2>
+<h3 id="41-la-persistance-gagne">4.1 La persistance gagne</h3>
+<p><img alt="Comparaison des modèles" src="figures/comparaison_modeles.svg" /></p>
+<p><em>Figure 3 — WMAPE sur l'année de test 2023. Plus bas est mieux ; la ligne pointillée
+matérialise la performance à battre.</em></p>
+<table>
+<thead>
+<tr>
+<th>Modèle</th>
+<th>WMAPE global</th>
+<th>WMAPE centre médian</th>
+<th>Centres battus</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Persistance (championne)</strong></td>
+<td><strong>10,36 %</strong></td>
+<td>16,85 %</td>
+<td>—</td>
+</tr>
+<tr>
+<td>LightGBM (ratio)</td>
+<td>10,72 %</td>
+<td><strong>14,53 %</strong></td>
+<td><strong>53,3 %</strong></td>
+</tr>
+<tr>
+<td>Ridge (ratio)</td>
+<td>16,73 %</td>
+<td>16,88 %</td>
+<td>44,0 %</td>
+</tr>
+<tr>
+<td>Persistance + croissance moyenne</td>
+<td>16,32 %</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Moyenne région × catégorie</td>
+<td>100,97 %</td>
+<td>—</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<p>Sur la <strong>seconde cible</strong> (permis de conduire, historique 2020-2023), même verdict :
+5,48 % pour la persistance contre 7,04 % pour LightGBM.</p>
+<h3 id="42-interpretation">4.2 Interprétation</h3>
+<p><img alt="Global contre centre médian" src="figures/global_vs_median.svg" /></p>
+<p><em>Figure 4 — Le modèle appris est meilleur sur le centre médian, moins bon en agrégé.</em></p>
+<ol>
+<li><strong>Les séries annuelles sont lisses.</strong> Un centre qui immatriculait 12 000 véhicules en fait
+   rarement 6 000 l'année suivante.</li>
+<li><strong>Le signal est un drift global</strong>, pas une structure par centre : l'erreur relative médiane
+   de la persistance est de <strong>−10,8 %</strong>. Elle se trompe systématiquement, mais peu en amplitude.</li>
+<li><strong>L'agrégat est dominé par les gros centres.</strong> LightGBM gagne sur le centre médian et sur
+   53 % des centres, mais dégrade Casablanca — et le WMAPE suit le volume.</li>
+</ol>
+<h3 id="43-decision-de-gouvernance">4.3 Décision de gouvernance</h3>
+<p>Le registre MLflow contient le <strong>champion mesuré</strong>. La persistance est traitée comme un
+candidat à part entière (<code>DummyRegressor(constant=1)</code>), enregistrée, versionnée et servie.
+Le pipeline refuse de promouvoir un modèle qui n'apprend rien — et le documente.</p>
+<blockquote>
+<p>Un système honnête est plus utile qu'un système flatteur.</p>
+</blockquote>
+<hr />
+<h2 id="5-ce-que-le-systeme-apporte">5. Ce que le système apporte</h2>
+<h3 id="51-intervalles-a-garantie-de-couverture">5.1 Intervalles à garantie de couverture</h3>
+<p><img alt="Écart de couverture conforme" src="figures/couverture_conforme.svg" /></p>
+<p><em>Figure 5 — Écart entre couverture mesurée et niveau annoncé, en points de pourcentage. Une
+barre nulle signifie un intervalle exactement calibré.</em></p>
+<p>Méthode : <strong>prédiction conforme</strong> (ADR 0008). Les scores sont calculés <strong>hors-pli</strong> sur
+l'année d'apprentissage, normalisés par la taille du centre, avec la correction de petit
+échantillon <code>ceil((n+1)·p)/n</code>. L'année de test ne sert <strong>qu'à mesurer</strong>.</p>
+<table>
+<thead>
+<tr>
+<th>Niveau annoncé</th>
+<th>Couverture mesurée</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>80 %</td>
+<td>87,6 % (sur-couverture)</td>
+</tr>
+<tr>
+<td>95 %</td>
+<td><strong>95,1 %</strong> (exact)</td>
+</tr>
+</tbody>
+</table>
+<p>La sur-couverture du niveau 80 % est <strong>assumée</strong> : les erreurs de 2022 étaient plus dispersées
+que celles de 2023, et des intervalles trop prudents valent mieux que des intervalles qui mentent.</p>
+<h3 id="52-centres-atypiques">5.2 Centres atypiques</h3>
+<p><img alt="Centres atypiques détectés" src="figures/centres_atypiques.svg" /></p>
+<p><em>Figure 6 — Écart relatif des observations 2023 sortant de l'intervalle à 95 %.</em></p>
+<p>11 centres sur 225 observations (<strong>4,9 %</strong>, contre 5 % attendus) sortent de la bande. Chaque
+écart admet deux lectures : erreur de saisie dans la publication, ou choc local réel. Midar
+(motocyclettes) affiche 192 observés contre 82 attendus (<strong>+134 %</strong>) ; TATA (utilitaires)
+18 contre 47 (<strong>−62 %</strong>).</p>
+<blockquote>
+<p>Le système ne tranche pas : il pose la question au bon endroit.</p>
+</blockquote>
+<hr />
+<h2 id="6-architecture-et-reproductibilite">6. Architecture et reproductibilité</h2>
+<pre><code>data.gov.ma (API CKAN)
+        │
+        ▼
+  Airflow · DAG mensuel ── ingest → clean → validate → featurize → train
+        │
+        ├── DVC    : données + pipeline reproductible
+        ├── MLflow : expériences + registre (alias « champion »)
+        ▼
+  Docker Compose : PostgreSQL · MLflow · Airflow · API + interface
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Composant</th>
+<th>Rôle</th>
+<th>Justification</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>DVC</strong></td>
+<td>données + pipeline</td>
+<td><code>dvc repro</code> reconstruit ce qui a changé ; possession claire des données</td>
+</tr>
+<tr>
+<td><strong>Git</strong></td>
+<td>code + rapports</td>
+<td>les rapports sont petits et lisibles : leur <em>diff</em> a de la valeur</td>
+</tr>
+<tr>
+<td><strong>MLflow</strong></td>
+<td>suivi + registre</td>
+<td>comparaison des campagnes, promotion par alias</td>
+</tr>
+<tr>
+<td><strong>Airflow</strong></td>
+<td>orchestration</td>
+<td>planification, reprise sur échec, traçabilité (<code>LocalExecutor</code> sur PostgreSQL)</td>
+</tr>
+<tr>
+<td><strong>Pandera</strong></td>
+<td>validation</td>
+<td>bloque un schéma inattendu avant l'entraînement</td>
+</tr>
+<tr>
+<td><strong>Docker Compose</strong></td>
+<td>déploiement</td>
+<td>un artefact, quatre services, aucun cluster à maintenir</td>
+</tr>
+<tr>
+<td><strong>FastAPI + SPA</strong></td>
+<td>service</td>
+<td>API et interface mobile-first dans le même conteneur</td>
+</tr>
+</tbody>
+</table>
+<h3 id="reproductibilite">Reproductibilité</h3>
+<pre><code class="language-bash">uv sync --all-groups   # environnement épinglé (Python 3.11, uv.lock)
+dvc pull               # données depuis le remote
+dvc repro              # pipeline complet
+make ci                # lint · types · 81 tests · fraîcheur DVC · build Docker
+make up                # PostgreSQL + MLflow + Airflow + API/interface
+</code></pre>
+<p>Un test verrouille l'absence de <em>training-serving skew</em> : les variables d'inférence pour 2023
+doivent être <strong>strictement égales</strong> à celles de l'entraînement (tolérance <code>1e-9</code>).</p>
+<hr />
+<h2 id="7-limites">7. Limites</h2>
+<ol>
+<li><strong>225 observations</strong> d'apprentissage et de test. La conclusion est robuste parce que répétée
+   sur deux cibles, mais les intervalles restent approximatifs.</li>
+<li><strong>Une seule année de test</strong> : impossible de mesurer la stabilité inter-annuelle.</li>
+<li><strong>Révision des données sources non corrigée</strong> : documentée, pas lissée.</li>
+<li><strong>Pas de montée en charge</strong> : un conteneur d'API, pas de réplication (Kubernetes écarté, ADR 0004).</li>
+<li><strong>Géographie non administrative</strong> : Casa Nord, Casa Est, Casa Sud et Casa Bernoussi sont des
+   centres d'immatriculation, pas des provinces.</li>
+</ol>
+<hr />
+<h2 id="8-conclusion">8. Conclusion</h2>
+<p>Le projet livre un pipeline MLOps complet et vérifiable de bout en bout sur des données
+ouvertes marocaines réelles, de l'API CKAN jusqu'à l'interface.</p>
+<p>Son résultat le plus intéressant est négatif : sur des séries annuelles lisses et un historique
+court, la persistance est un concurrent redoutable. Plutôt que de forcer un modèle à gagner,
+le système le constate, l'enregistre comme champion, et déplace la valeur vers ce qu'un modèle
+apporte réellement : <strong>des intervalles à garantie de couverture et une détection d'anomalies
+exploitable</strong>.</p>
+<p>C'est, à notre sens, la démonstration la plus honnête de ce que doit être une pratique MLOps :
+moins un concours de performance qu'un ensemble de <strong>garde-fous</strong> qui empêchent de servir en
+production quelque chose qui ne fait pas mieux que la veille.</p>
+<hr />
+<h2 id="9-annexes">9. Annexes</h2>
+<h3 id="a-decisions-darchitecture">A. Décisions d'architecture</h3>
+<table>
+<thead>
+<tr>
+<th>ADR</th>
+<th>Sujet</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0001</td>
+<td>Choix du sujet et de la cible</td>
+</tr>
+<tr>
+<td>0002</td>
+<td><code>uv</code> au lieu de Poetry</td>
+</tr>
+<tr>
+<td>0003</td>
+<td>Intégration continue locale (GitHub indisponible)</td>
+</tr>
+<tr>
+<td>0004</td>
+<td>Kubernetes retiré du périmètre</td>
+</tr>
+<tr>
+<td>0005</td>
+<td>Interface web servie par FastAPI</td>
+</tr>
+<tr>
+<td>0006</td>
+<td>Seconde cible (permis) et bascule vers les intervalles</td>
+</tr>
+<tr>
+<td>0007</td>
+<td>PostgreSQL pour Airflow (<code>LocalExecutor</code>)</td>
+</tr>
+<tr>
+<td>0008</td>
+<td>Prédiction conforme hors-pli</td>
+</tr>
+</tbody>
+</table>
+<h3 id="b-documents-lies">B. Documents liés</h3>
+<table>
+<thead>
+<tr>
+<th>Document</th>
+<th>Contenu</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>docs/soutenance.html</code></td>
+<td>support de soutenance, 15 diapositives générées depuis les artefacts</td>
+</tr>
+<tr>
+<td><code>docs/guide.html</code></td>
+<td>guide de lecture du dépôt</td>
+</tr>
+<tr>
+<td><code>reports/training_report.json</code></td>
+<td>résultats complets (baselines, modèles, calibration)</td>
+</tr>
+<tr>
+<td><code>reports/calibration.json</code></td>
+<td>intervalles conformes et couverture mesurée</td>
+</tr>
+<tr>
+<td><code>reports/analyse_exploratoire.md</code></td>
+<td>analyse exploratoire générée</td>
+</tr>
+</tbody>
+</table>
+<h3 id="c-credits">C. Crédits</h3>
+<table>
+<thead>
+<tr>
+<th>Élément</th>
+<th>Source</th>
+<th>Licence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Photo de Casablanca (soutenance)</td>
+<td>MustaSensei, Wikimedia Commons</td>
+<td>CC BY-SA 4.0</td>
+</tr>
+<tr>
+<td>Figures et illustrations</td>
+<td>générées par <code>tools/build_rapport_figures.py</code></td>
+<td>projet</td>
+</tr>
+<tr>
+<td>Données</td>
+<td>NARSA via data.gov.ma</td>
+<td>ODbL</td>
+</tr>
+</tbody>
+</table><p style="font-size:7.6pt;color:#94a3b8;text-align:center;margin-top:8mm;">Document généré le 09/12/2026 depuis <code>docs/rapport.md</code> — les figures et les chiffres proviennent des artefacts du modèle (<code>reports/</code>).</p></body></html>
