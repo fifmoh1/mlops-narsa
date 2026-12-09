@@ -287,7 +287,6 @@ def chart_coverage(calibration: dict, width: int = 680, height: int = 240) -> st
     Representer l'ecart plutot que les deux valeurs sur une echelle 0-100 rend la lecture
     immediate : une barre nulle = intervalle exactement calibre.
     """
-    coverage = calibration["empirical_coverage"]
     rows = [
         ("niveau annoncé 80 %", 80.0, float(coverage["80"]) * 100),
         ("niveau annoncé 95 %", 95.0, float(coverage["95"]) * 100),
@@ -520,12 +519,8 @@ def build() -> Path:
     yoy = (totals.loc[last_year].sum() / totals.loc[last_year - 1].sum() - 1) * 100
     lightgbm = report["models"]["lightgbm_ratio"]
     persistence = report["models"]["persistence_ratio"]
-    ridge = report["models"]["ridge_ratio"]
-    coverage = calibration["empirical_coverage"]
     anomalies_count = len(data["anomalies"])
     share_centers = 100 * lightgbm["share_centers_beaten"]
-    gap80 = coverage["80"] * 100 - 80
-    gap95 = coverage["95"] * 100 - 95
 
     def slide(
         eyebrow: str,
@@ -670,131 +665,135 @@ def build() -> Path:
             PostgreSQL, MLflow, Airflow et l'API — cette dernière servant aussi l'interface.""",
         ),
         slide(
-            "Méthodologie",
-            "Trois choix qui protègent le résultat",
-            "Avec 225 observations d'apprentissage, la moindre fuite d'information produirait un "
-            "résultat flatteur et faux. Trois garde-fous.",
-            """<div class="cols3">
-      <div class="card"><b class="sky">1 · Split temporel</b>
-        <span>Apprentissage 2022, test 2023. Jamais de validation croisée aléatoire : ce serait
-        entraîner sur le futur.</span></div>
-      <div class="card"><b class="teal">2 · Cible en ratio</b>
-        <span>On prédit <code>y(t)/y(t−1)</code>, pas le niveau. Un ratio de 1 redonne la
-        persistance : le modèle part de la baseline.</span></div>
-      <div class="card"><b class="amber">3 · Réglage groupé</b>
-        <span><code>α</code> et <code>λ</code> choisis par validation croisée groupée par région :
-        une région n'est jamais des deux côtés.</span></div>
+            "Comment on prédit",
+            "Une seule idée : corriger l'an dernier",
+            "Pas de modèle mystérieux. Pour chaque centre et chaque catégorie, on prend ce qui "
+            "s'est passé l'année précédente, et on lui applique une correction.",
+            """<div class="formula">
+      <span>prévision 2024</span><b>=</b><span>réalisé 2023</span><b>×</b>
+      <span class="hl2">correction</span>
     </div>
-    <p class="body-text">Le rétrécissement <code>ratio = 1 + λ(modèle − 1)</code> dose la confiance :
-    <code>λ = 0</code> redonne exactement la persistance, <code>λ = 1</code> fait entièrement confiance
-    au modèle. La valeur retenue est choisie par validation croisée, jamais sur l'année de test.</p>""",
-            "on ne règle jamais rien sur les données qui servent à juger.",
-            """C'est le point où un jury cherche l'erreur. Anticiper : « et si vous n'aviez qu'une année ?
-            » — réponse : on ne peut pas faire de validation honnête, on l'assume et on garde une
-            baseline comme filet.""",
+    <div class="cols3" style="margin-top:.5rem">
+      <div class="card"><b class="sky">1 · On sépare le temps</b>
+        <span>On apprend sur 2022, on juge sur 2023. Jamais l'inverse : ce serait apprendre
+        les réponses du contrôle.</span></div>
+      <div class="card"><b class="teal">2 · On prédit une correction</b>
+        <span>Une correction de 1 = « comme l'an dernier ». Le modèle part donc de l'évidence
+        et n'ajoute qu'un écart.</span></div>
+      <div class="card"><b class="amber">3 · On ne règle rien sur 2023</b>
+        <span>Les réglages sont choisis en découpant 2022 par région. 2023 ne sert qu'à juger,
+        une seule fois.</span></div>
+    </div>
+    <p class="body-text">Le modèle apprend donc <b>combien</b> corriger, pas une valeur absolue.
+    S'il conclut « la correction utile est de 1 », alors il refuse de corriger : c'est exactement
+    ce qui s'est produit.</p>""",
+            "le modèle ne devine pas un chiffre : il décide s'il faut s'écarter de l'an dernier.",
+            """Si la question « pourquoi une correction et pas une prévision directe ? » arrive :
+            parce que la prévision directe fait pire que l'évidence sur 225 observations. La
+            correction est un filet : au pire, elle vaut 1 et on retombe sur l'évidence.""",
         ),
         slide(
-            "Résultats",
-            "La persistance gagne",
-            "Sur l'année de test 2023, le meilleur modèle appris ne bat pas la simple reconduction "
-            "de l'année précédente.",
+            "Résultat principal",
+            "Le plus simple gagne",
+            "Trois modèles ont été comparés sur l'année 2023, mise de côté. Celui qui reconduit "
+            "simplement 2022 fait mieux que ceux qui apprennent.",
             f"""<div class="split">
       <div>
         {chart_model_wmape(report)}
-        <p class="cap">WMAPE : part du volume total mal prédite. Plus bas est mieux.
-        La ligne pointillée matérialise la performance à battre.</p>
+        <p class="cap">Barre pleine : erreur du modèle. Ligne pointillée rouge : le niveau à battre.</p>
       </div>
       <div class="side-notes">
-        <p><b>Lecture</b> Un WMAPE de {persistence["wmape"]:.2f} % signifie qu'environ
-        {round(persistence["wmape"] * totals.loc[last_year].sum() / 100 / 1000)} 000 immatriculations
-        sur {totals.loc[last_year].sum() // 1000} 000 sont mal placées.</p>
-        <p><b>Écart</b> LightGBM est à {lightgbm["wmape"]:.2f} %, soit
-        <b>{lightgbm["wmape"] - persistence["wmape"]:+.2f} point</b>. Ridge, plus contraint,
-        décroche à {ridge["wmape"]:.2f} %.</p>
-        <p><b>Répétition</b> Sur la seconde cible — les permis de conduire, 4 ans d'historique —
-        même verdict : 5,48 % contre 7,04 % pour LightGBM. Ce n'est donc pas un accident
-        lié à une seule série.</p>
+        <p><b>Ce qu'est le WMAPE</b> La part du volume total que l'on place au mauvais endroit.
+        10 % signifie : sur 100 immatriculations, 10 sont attribuées au mauvais centre ou à la
+        mauvaise catégorie.</p>
+        <p><b>En volume</b> 10,36 % de {totals.loc[last_year].sum():,} immatriculations, cela
+        représente environ <b>{round(persistence["wmape"] * totals.loc[last_year].sum() / 100 / 1000)} 000
+        immatriculations mal placées</b>.</p>
+        <p><b>Le verdict</b> LightGBM, notre meilleur modèle appris, fait
+        {lightgbm["wmape"] - persistence["wmape"]:+.2f} point : il est un peu <i>moins</i> bon
+        que l'évidence.</p>
       </div>
-    </div>""",
-            "deux cibles, trois familles de modèles : c'est la baseline qui gagne à chaque fois.",
-            """Assumer franchement. Ne pas tenter de maquiller : le jury appréciera la rigueur.
-            Enchaîner immédiatement sur « pourquoi » — c'est la diapositive suivante.""",
+    </div>""".replace(",", " "),
+            "sur ces données, apprendre n'apporte rien de plus que reconduire l'année précédente.",
+            """Ne pas défendre le résultat : l'annoncer franchement. Le jury attend la réaction,
+            pas la performance. Enchaîner sur « pourquoi » avec la diapositive suivante.""",
         ),
         slide(
-            "Interprétation",
-            "Meilleur sur le centre typique,<br>moins bon en agrégé",
-            "Le résultat n'est pas binaire : le modèle appris fait mieux pour la majorité des centres, "
-            "et moins bien pour les plus gros.",
+            "Pourquoi",
+            "Un total national cache tout",
+            "Dire « le modèle A est meilleur » n'a pas de sens sans préciser : meilleur pour quoi, "
+            "et pour qui ?",
             f"""<div class="split">
       <div>
         {chart_median_vs_global(report)}
         {legend_median()}
-        <p class="cap">Comparaison du WMAPE global et du WMAPE du centre médian.</p>
+        <p class="cap">Même modèle, deux façons de compter l'erreur.</p>
       </div>
       <div class="side-notes">
-        <p><b>{share_centers:.0f} % des centres</b> sont mieux prédits par LightGBM, et son erreur
-        médiane est meilleure de {persistence["median_center_wmape_model"] - lightgbm["median_center_wmape_model"]:.1f} point.</p>
-        <p><b>Mais</b> l'agrégat est dominé par Casablanca et Rabat-Salé-Kénitra : y perdre quelques
-        points suffit à perdre la comparaison globale.</p>
-        <p><b>Et</b> l'erreur relative médiane de la persistance est de −10,8 % : elle sous-estime
-        systématiquement, parce qu'elle ignore le drift du marché.</p>
+        <p><b>Pourquoi les deux diffèrent</b> Le total national est dominé par les gros centres :
+        Casablanca-Settat pèse à elle seule 36 % du volume. Une mauvaise prévision là-bas pèse
+        donc 36 % du résultat.</p>
+        <p><b>Ce que ça change</b> LightGBM est meilleur sur <b>{share_centers:.0f} % des centres</b>
+        pris un par un, mais moins bon sur les plus gros — et le total suit les gros.</p>
+        <p><b>La leçon</b> « meilleur modèle » n'existe pas dans l'absolu : il faut dire meilleur
+        pour le centre typique, ou pour le volume national. Ce sont deux métiers différents.</p>
       </div>
     </div>""",
-            "tout dépend de la question : prévoir le centre typique ou le volume national.",
-            """Question probable : « votre modèle est-il meilleur ? » Réponse honnête : meilleur pour
-            le centre médian, moins bon pour l'agrégat. C'est un arbitrage métier, pas un défaut.""",
+            "un modèle n'est bon que relativement à la question qu'on lui pose.",
+            """C'est la diapositive la plus intéressante à défendre : elle montre que le résultat
+            n'est pas binaire. Un jury qui demande « votre modèle est-il meilleur ? » attend
+            cette nuance.""",
         ),
         """
 <section class="slide statement">
-  <aside class="notes">Marquer une pause ici. C'est la décision qui distingue le projet :
-  on ne force pas un modèle à gagner, on enregistre ce qui est réellement mesuré comme meilleur,
-  et on déplace la valeur là où elle existe vraiment.</aside>
-  <p class="eyebrow">Décision de gouvernance</p>
-  <h2 class="big">Le registre contient<br>le champion <span class="hl">mesuré</span>.</h2>
-  <p class="lead">La persistance est traitée comme un candidat à part entière : enregistrée,
-    versionnée, servie par l'API. Le pipeline refuse de promouvoir un modèle qui n'apprend rien —
-    et il le documente au lieu de le cacher.</p>
-  <p class="take"><b>À retenir</b> un système honnête est plus utile qu'un système flatteur.</p>
+  <aside class="notes">Marquer une pause. Le point à faire passer : on n'a pas « échoué à faire
+  mieux », on a mis en place un système qui constate et assume — et qui remplacera ce modèle
+  automatiquement le jour où un autre fera mieux.</aside>
+  <p class="eyebrow">Ce qu'on en fait</p>
+  <h2 class="big">On ne maquille pas.<br>On <span class="hl">enregistre ce qui gagne</span>.</h2>
+  <p class="lead">Le modèle le plus simple est enregistré, versionné et servi par l'API, comme
+    n'importe quel autre modèle. Le pipeline compare à chaque exécution et remplacerait
+    automatiquement ce champion si un modèle appris faisait mieux.</p>
+  <p class="take"><b>À retenir</b> un système qui publie un mauvais modèle en le sachant est plus dangereux qu'un système qui refuse.</p>
 </section>""",
         slide(
-            "Là où est la valeur",
-            "Prévoir la valeur n'apporte rien.<br>Savoir si elle est normale, oui.",
-            "Puisqu'une prévision ponctuelle ne fait pas mieux que la veille, on déplace la valeur "
-            "vers l'incertitude : des intervalles dont la couverture est <b>mesurée</b>, pas supposée.",
+            "À quoi ça sert",
+            "Un chiffre seul ne sert à personne",
+            "Puisque la prévision ponctuelle n'apporte rien, on change la question : non pas "
+            "« combien ? », mais « entre quelles bornes, et est-ce normal ? »",
             f"""<div class="split">
       <div>
         {chart_coverage(calibration)}
-        <p class="cap">Écart entre la couverture mesurée et le niveau annoncé, en points de pourcentage.
-        Une barre nulle signifie un intervalle parfaitement calibré.</p>
+        <p class="cap">Écart entre la couverture promise et la couverture constatée, en points.</p>
       </div>
       <div class="side-notes">
-        <p><b>Niveau 95 %</b> écart de {gap95:+.1f} point : l'intervalle tient sa promesse.</p>
-        <p><b>Niveau 80 %</b> écart de {gap80:+.1f} point : il sur-couvre, car les erreurs de 2022
-        étaient plus dispersées que celles de 2023.</p>
-        <p><b>Choix assumé</b> on ne réétalonne pas pour faire joli : des intervalles trop prudents
-        sont acceptables, des intervalles qui mentent ne le sont pas.</p>
-        <p><b>Méthode</b> prédiction conforme, scores calculés hors-pli, normalisés par la taille du centre.</p>
+        <p><b>Ce qu'est un intervalle</b> Au lieu d'annoncer « 4 987 véhicules », on annonce
+        « 4 987, à ±52 % près », soit environ <b>2 400 à 7 600</b>. La valeur réelle tombe
+        dedans dans 95 cas sur 100.</p>
+        <p><b>Couverture</b> C'est précisément ce « 95 fois sur 100 ». Nous l'avons <b>mesuré</b>
+        sur 2023 : 95,1 % constatés pour 95 % promis. La promesse est tenue.</p>
+        <p><b>Le niveau 80 %</b> tient à 87,6 % : l'intervalle est trop large, donc trop prudent.
+        On l'assume plutôt que de l'ajuster sur les données de test.</p>
       </div>
     </div>""",
-            "la couverture est une garantie en échantillon fini, et elle est vérifiée hors échantillon.",
-            """Le point technique à souligner : les scores de calibration proviennent des plis de validation
-            sur 2022, jamais de 2023. C'est ce qui distingue une vraie garantie d'une auto-évaluation.""",
+            "on ne prédit plus une valeur, on délimite le plausible — et on vérifie que la promesse tient.",
+            """Le mot « conforme » suffit : une méthode qui garantit la couverture sans supposer
+            une forme de distribution. Les scores sont calculés sur 2022, jamais sur 2023.""",
         ),
         slide(
-            "Exploitation",
-            "Ce que ça donne concrètement",
-            "Les centres dont la valeur observée sort de l'intervalle à 95 % deviennent une liste "
-            "de travail, courte et priorisée.",
+            "Application",
+            "Repérer ce qui sort de la norme",
+            "On applique l'intervalle à chaque centre. Ceux qui en sortent forment une liste de "
+            "travail courte — et exploitable dès demain.",
             f"""{chart_anomalies(data["anomalies"])}
     {legend_anomalies()}
-    <p class="body-text">{anomalies_count} centres sur 225 observations sortent de la bande, soit
-    {100 * anomalies_count / 225:.1f} % — cohérent avec les 5 % attendus théoriquement. Chaque écart
-    admet deux lectures : une erreur de saisie dans la publication, ou un choc local réel
-    (ouverture d'un centre, campagne de contrôle, effet réglementaire).</p>""",
-            "le système ne tranche pas : il pose la question au bon endroit.",
-            """Exemple à citer : Midar, motocyclettes, 192 observés contre 82 attendus (+134 %).
-            À l'inverse TATA, véhicules utilitaires, 18 contre 47 (−62 %). Les deux méritent un appel
-            au producteur.""",
+    <p class="body-text">{anomalies_count} centres sur 225 observations sortent de l'intervalle à 95 %
+    ({100 * anomalies_count / 225:.1f} %, contre 5 % attendus). <b>Midar</b> déclare 192 motocyclettes
+    là où son passé laissait attendre 82 (+134 %). <b>TATA</b> en déclare 18 contre 47 attendus (−62 %).
+    Deux explications possibles, et une seule action : demander au producteur de vérifier.</p>""",
+            "le système ne corrige rien tout seul : il désigne les endroits à vérifier.",
+            """Insister sur l'usage réel : sur 225 lignes, une liste de 11 est traitable à la main.
+            C'est ça, la valeur ajoutée — pas un point de WMAPE.""",
         ),
         slide(
             "Reproductibilité",
