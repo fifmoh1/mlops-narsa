@@ -45,6 +45,8 @@ h2 {
   border-bottom: 2px solid #0ea5e9; page-break-before: always;
 }
 h2:first-of-type { page-break-before: avoid; }
+/* Le sommaire n'occupe pas une page a lui seul : il suit le resume. */
+h2#sommaire, h2.no-break { page-break-before: avoid; }
 h3 { font-size: 11.4pt; margin: 6mm 0 2mm; color: #0369a1; }
 h4 { font-size: 10pt; margin: 4mm 0 1.5mm; }
 p { margin: 0 0 2.6mm; }
@@ -106,22 +108,24 @@ COVER_STYLE = """
   page: cover;
   height: 297mm;
   box-sizing: border-box;
-  padding: 52mm 22mm 20mm 22mm;
+  padding: 44mm 22mm 20mm 22mm;
+  overflow: hidden;
+  page-break-after: always;
   background: linear-gradient(160deg, #16233d 0%, #0b1220 55%, #070d18 100%);
   color: #fff;
 }
 .cover-top { display: block; }
 .cover-kicker {
   font-size: 8.5pt; letter-spacing: .18em; text-transform: uppercase;
-  color: #2dd4bf; margin: 0 0 12mm;
+  color: #2dd4bf; margin: 0 0 9mm;
 }
 .cover-title {
-  font-size: 30pt; line-height: 1.1; margin: 0 0 7mm; color: #fff;
+  font-size: 27pt; line-height: 1.12; margin: 0 0 6mm; color: #fff;
   letter-spacing: -.02em; text-align: left;
 }
-.cover-sub { font-size: 12.5pt; color: #7dd3fc; margin: 0 0 18mm; }
+.cover-sub { font-size: 11.5pt; color: #7dd3fc; margin: 0 0 14mm; }
 .cover-rule {
-  width: 58mm; height: 2px; margin-bottom: 8mm;
+  width: 58mm; height: 2px; margin-bottom: 7mm;
   background: linear-gradient(90deg, #38bdf8, #2dd4bf);
 }
 .cover-authors { font-size: 12pt; font-weight: 700; color: #f1f5f9; margin: 0 0 2mm; }
