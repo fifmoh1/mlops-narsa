@@ -84,25 +84,25 @@ data.gov.ma (API CKAN / XLSX)
 Prérequis : `git`, `uv`, `docker` + `docker compose`, `make`.
 
 ```bash
-git clone <ce-depot> mlops-narsa && cd mlops-narsa
+git clone https://github.com/fifmoh1/mlops-narsa.git && cd mlops-narsa
 
 # 1. Environnement Python
 uv sync --all-groups
 
-# 2. Récupération des données (versionnées par DVC)
-dvc pull
-
-# 3. (si pas de cache local) reconstruction complète du pipeline
+# 2. Reconstruire les données et le pipeline complets
 dvc repro
 ```
 
-### Remote DVC local
+### Note sur les données
 
-Le remote DVC est un simple dossier local (`../dvc-storage`) :
+Le remote DVC des auteurs est un dossier **local** (`../dvc-storage`) : il n'est pas
+partagé avec le dépôt. Sur un clone neuf, `dvc pull` échoue donc — c'est attendu.
 
-```bash
-dvc remote add -d local ../dvc-storage   # déjà fait à l'init
-```
+En revanche **`dvc repro` suffit** : la première étape (`ingest`) re-télécharge les
+classeurs depuis l'API CKAN de data.gov.ma, puis enchaîne nettoyage, validation,
+analyse exploratoire et entraînement. Aucune donnée n'est nécessaire pour démarrer,
+et les empreintes (`dvc.lock`, `ingest_manifest.json`) garantissent qu'on obtient
+les mêmes fichiers que les auteurs.
 
 ---
 
